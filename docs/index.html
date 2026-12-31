@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DayPilot — Smart Mail, Caller ID &amp; SMS Automation</title>
+  <meta name="description" content="Day-to-day automation suite: Smart Gmail triage & auto-trash, Unknown Caller ID (Name & Place), and 4-way SMS splitter (Spam, Transaction, Amount Paid, Amount Credited)." />
+  <meta name="theme-color" content="#00b386" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2300b386'/%3E%3Ctext x='32' y='41' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='26' text-anchor='middle' fill='white'%3EDP%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #5b687c;
+      --primary: #00b386;
+      --primary-dark: #00926d;
+      --primary-soft: rgba(0, 179, 134, 0.12);
+      --blue: #2563eb;
+      --blue-soft: rgba(37, 99, 235, 0.12);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.11);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --violet: #7c3aed;
+      --violet-soft: rgba(124, 58, 237, 0.12);
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 6px 20px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 18px 48px rgba(15, 23, 42, 0.22);
+      --radius: 14px;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1016;
+      --surface: #131a23;
+      --surface-2: #19222e;
+      --border: #253141;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary-soft: rgba(0, 179, 134, 0.18);
+      --blue-soft: rgba(59, 130, 246, 0.18);
+      --red-soft: rgba(248, 113, 113, 0.18);
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --violet-soft: rgba(167, 139, 250, 0.18);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+      --shadow-lg: 0 22px 58px rgba(0, 0, 0, 0.55);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 16px 48px; }
+
+    /* Header */
+    header.topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+    .topbar-inner {
+      max-width: 1240px; margin: 0 auto; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #00b386, #0d9488);
+      color: #fff; font-weight: 800; font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 179, 134, 0.3);
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { margin: 1px 0 0; font-size: 12px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary);
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .pulse-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--primary);
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
+
+    /* Nav tabs */
+    nav.tabs {
+      max-width: 1240px; margin: 0 auto; padding: 0 16px;
+      display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
+    }
+    nav.tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      border: 0; background: transparent; color: var(--muted);
+      padding: 11px 14px; font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; position: relative;
+      display: inline-flex; align-items: center; gap: 7px;
+      transition: color 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--primary); }
+    .tab-btn.active::after {
+      content: ""; position: absolute; left: 10px; right: 10px; bottom: 0;
+      height: 2.5px; background: var(--primary); border-radius: 3px 3px 0 0;
+    }
+    .tab-count {
+      font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .tab-btn.active .tab-count { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 7px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: var(--surface-2); border-color: #94a3b8; }
+    .btn-primary {
+      background: var(--primary); border-color: var(--primary); color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+    .btn-danger { background: var(--red-soft); border-color: transparent; color: var(--red); }
+    .btn-danger:hover { filter: brightness(0.95); }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 7px; }
+
+    /* Grid & Cards */
+    .section { display: none; padding-top: 20px; animation: fadeIn 0.2s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .grid { display: grid; gap: 14px; }
+    .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    .two-col { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .card-title { margin: 0; font-size: 14.5px; font-weight: 700; }
+    .card-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .kpi-label { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-val { font-size: 24px; font-weight: 800; margin-top: 6px; letter-spacing: -0.02em; }
+    .kpi-foot { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .b-green { background: var(--primary-soft); color: var(--primary); }
+    .b-blue { background: var(--blue-soft); color: var(--blue); }
+    .b-red { background: var(--red-soft); color: var(--red); }
+    .b-amber { background: var(--amber-soft); color: var(--amber); }
+    .b-violet { background: var(--violet-soft); color: var(--violet); }
+    .b-muted { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+
+    /* Pills / Sub-filters */
+    .pill-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .pill.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+
+    /* Policy Segmented Control */
+    .seg {
+      display: inline-flex; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 3px; gap: 2px; flex-wrap: wrap;
+    }
+    .seg button {
+      border: 0; background: transparent; color: var(--muted);
+      padding: 6px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .seg button.active { background: var(--primary); color: #fff; }
+
+    /* Inputs & Forms */
+    .form-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    input, textarea, select {
+      width: 100%; border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); border-radius: 9px; padding: 9px 11px;
+      font-size: 13px; font-family: inherit; outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+    textarea { min-height: 78px; resize: vertical; }
+    label.field { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+
+    /* List / Feed rows */
+    .item-list { display: flex; flex-direction: column; gap: 10px; }
+    .item-row {
+      border: 1px solid var(--border); background: var(--surface-2);
+      border-radius: 11px; padding: 12px 14px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+    }
+    .item-row.trashed { opacity: 0.62; }
+    .item-main { flex: 1; min-width: 240px; }
+    .item-title { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .item-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .item-body { font-size: 12.5px; color: var(--text); opacity: 0.88; margin-top: 6px; line-height: 1.45; }
+    .item-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; }
+    td.wrap { white-space: normal; min-width: 220px; }
+    tr:last-child td { border-bottom: 0; }
+
+    /* Toast Popup Stack */
+    #toast-stack {
+      position: fixed; top: 16px; right: 16px; z-index: 100;
+      display: flex; flex-direction: column; gap: 10px; width: min(370px, calc(100vw - 32px));
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      background: var(--surface); border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px; padding: 12px 14px;
+      box-shadow: var(--shadow-lg);
+      animation: slideIn 0.25s ease;
+    }
+    .toast.warn { border-left-color: var(--amber); }
+    .toast.danger { border-left-color: var(--red); }
+    .toast.info { border-left-color: var(--blue); }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
+    .toast-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .toast-title { font-size: 13px; font-weight: 800; }
+    .toast-msg { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+    .toast-close { border: 0; background: transparent; color: var(--muted); font-size: 16px; cursor: pointer; padding: 0 4px; }
+
+    /* Incoming Call Popup Overlay */
+    #call-modal {
+      position: fixed; inset: 0; z-index: 120; display: none;
+      align-items: center; justify-content: center;
+      background: rgba(5, 10, 18, 0.72); backdrop-filter: blur(6px); padding: 16px;
+    }
+    #call-modal.open { display: flex; }
+    .call-card {
+      width: min(360px, 100%);
+      background: linear-gradient(165deg, #101926, #0b121c);
+      color: #f8fafc; border: 1px solid #26354a;
+      border-radius: 26px; padding: 28px 22px 24px; text-align: center;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
+      animation: popUp 0.22s ease;
+    }
+    .call-card.spam { border-color: #ef4444; background: linear-gradient(165deg, #321218, #14090c); }
+    @keyframes popUp { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+    .call-avatar {
+      width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 14px;
+      background: rgba(0, 179, 134, 0.2); border: 2px solid #00b386;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; font-weight: 800; color: #34d399;
+      animation: ringPulse 1.3s ease-in-out infinite;
+    }
+    .call-card.spam .call-avatar { background: rgba(239, 68, 68, 0.22); border-color: #ef4444; color: #fca5a5; }
+    @keyframes ringPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(0,179,134,0.45); } 60% { box-shadow: 0 0 0 16px rgba(0,179,134,0); } }
+    .call-btns { display: flex; justify-content: center; gap: 18px; margin-top: 22px; }
+    .call-btn {
+      width: 56px; height: 56px; border-radius: 50%; border: 0; cursor: pointer;
+      color: #fff; font-size: 12px; font-weight: 700; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2px;
+    }
+    .call-accept { background: #10b981; }
+    .call-decline { background: #ef4444; }
+    .call-spam { background: #475569; }
+
+    /* Code block */
+    pre.code-box {
+      background: #0d1117; color: #e2e8f0; border: 1px solid #263140;
+      border-radius: 10px; padding: 12px; overflow-x: auto;
+      font-size: 11.5px; line-height: 1.5; margin: 8px 0 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .bar-track { height: 9px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .empty { text-align: center; padding: 26px 12px; color: var(--muted); font-size: 13px; }
+    footer.foot { margin-top: 28px; text-align: center; font-size: 11.5px; color: var(--muted); }
+    @media (max-width: 640px) {
+      .kpi-val { font-size: 20px; }
+      .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast-stack"></div>
+
+<!-- Incoming Unknown Call Overlay Simulator -->
+<div id="call-modal" role="dialog" aria-modal="true" aria-labelledby="call-name">
+  <div id="call-card" class="call-card">
+    <div style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;opacity:.75;margin-bottom:8px;">DayPilot Caller ID • Incoming Call</div>
+    <div id="call-avatar" class="call-avatar">?</div>
+    <div id="call-risk-badge" class="badge b-green" style="margin-bottom:8px;">LOW RISK</div>
+    <div id="call-name" style="font-size:20px;font-weight:800;">Unknown Caller</div>
+    <div id="call-number" class="tabular" style="font-size:14px;opacity:.82;margin-top:4px;">+91</div>
+    <div style="margin-top:14px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.06);font-size:12.5px;line-height:1.5;">
+      <div><strong>Place:</strong> <span id="call-place">India</span></div>
+      <div><strong>Operator:</strong> <span id="call-operator">Mobile</span></div>
+      <div><strong>Tag:</strong> <span id="call-tag">Unverified</span></div>
+    </div>
+    <div class="call-btns">
+      <button class="call-btn call-decline" onclick="closeCallModal('declined')" title="Decline">✕<span>End</span></button>
+      <button class="call-btn call-spam" onclick="markActiveCallSpam()" title="Mark as Spam">!<span>Spam</span></button>
+      <button class="call-btn call-accept" onclick="closeCallModal('answered')" title="Answer">✓<span>Pick</span></button>
+    </div>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo">DP</div>
+      <div>
+        <h1>DayPilot Automation</h1>
+        <p id="sync-status">Smart Mail Triage • Caller ID (Name &amp; Place) • 4-Way SMS Splitter</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="live-pill"><span class="pulse-dot"></span><span id="mode-badge">Demo + Live Ready</span></span>
+      <button class="btn btn-sm" id="btn-notify-perm" onclick="requestNotifPermission()">Enable Popups</button>
+      <button class="btn btn-sm" onclick="toggleTheme()" id="btn-theme">Dark Mode</button>
+    </div>
+  </div>
+  <nav class="tabs" id="main-tabs">
+    <button class="tab-btn active" data-tab="overview">Overview</button>
+    <button class="tab-btn" data-tab="mail">Smart Mail <span class="tab-count" id="cnt-mail">0</span></button>
+    <button class="tab-btn" data-tab="caller">Caller ID <span class="tab-count" id="cnt-caller">0</span></button>
+    <button class="tab-btn" data-tab="sms">SMS Splitter <span class="tab-count" id="cnt-sms">0</span></button>
+    <button class="tab-btn" data-tab="setup">Setup &amp; Android</button>
+  </nav>
+</header>
+
+<main class="container">
+
+  <!-- TAB 1: OVERVIEW -->
+  <section id="tab-overview" class="section active">
+    <div class="grid kpi-grid" id="overview-kpis"></div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Live Simulation &amp; Quick Actions</h2>
+          <p class="card-sub">Preview how DayPilot reacts day-to-day when a mail, unknown call, or message arrives.</p>
+        </div>
+        <div class="pill-row">
+          <button class="btn btn-primary btn-sm" onclick="simulateImportantMailPopup()">Test Important Mail Popup</button>
+          <button class="btn btn-sm" onclick="simulateCall('+911408882345')">Test Spam Call Overlay</button>
+          <button class="btn btn-sm" onclick="simulateCall('+919848012345')">Test Delivery Call Overlay</button>
+          <button class="btn btn-sm" onclick="simulateSmsPopup()">Test UPI Debit/Credit Alert</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid two-col" style="margin-top:14px;">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">4-Way SMS / Message Split</h2>
+            <p class="card-sub">Automatic breakdown into Spam, Transaction, Amount Paid &amp; Amount Credited</p>
+          </div>
+        </div>
+        <div id="sms-donut-wrap" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:center;"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Daily Cashflow Summary (From SMS)</h2>
+            <p class="card-sub">Parsed automatically from bank &amp; UPI alerts (excludes spam/OTPs/failed txns)</p>
+          </div>
+          <button class="btn btn-sm" onclick="switchTab('sms')">Open SMS Splitter →</button>
+        </div>
+        <div id="cashflow-bars"></div>
+      </div>
+    </div>
+
+    <div class="grid two-col" style="margin-top:14px;">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Important Mail Popups</h2>
+            <p class="card-sub">High-priority emails flagged for instant notification</p>
+          </div>
+          <button class="btn btn-sm" onclick="switchTab('mail')">Manage Mail →</button>
+        </div>
+        <div id="overview-mail-list" class="item-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Recent Unknown Calls Checked</h2>
+            <p class="card-sub">Identified Name, Place (STD / Telecom Circle) &amp; Spam risk</p>
+          </div>
+          <button class="btn btn-sm" onclick="switchTab('caller')">Lookup Number →</button>
+        </div>
+        <div id="overview-call-list" class="item-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: SMART MAIL -->
+  <section id="tab-mail" class="section">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Smart Email Triage &amp; Auto-Clean Policy</h2>
+          <p class="card-sub">Important mail sends a popup alert. Choose how Unimportant &amp; Spam mail is handled:</p>
+        </div>
+        <div class="seg" id="mail-policy-seg">
+          <button data-policy="safe_trash" class="active">Safe Trash (30d)</button>
+          <button data-policy="preview">Preview &amp; Confirm</button>
+          <button data-policy="auto_clean">Auto-Clean (Immediate)</button>
+        </div>
+      </div>
+      <div id="mail-summary-strip" class="pill-row" style="margin-bottom:12px;"></div>
+      <div class="pill-row" id="mail-filter-pills">
+        <button class="pill active" data-filter="ALL">All Mail</button>
+        <button class="pill" data-filter="IMPORTANT">Important (Popup)</button>
+        <button class="pill" data-filter="UNIMPORTANT">Unimportant</button>
+        <button class="pill" data-filter="SPAM">Spam</button>
+        <button class="pill" data-filter="QUEUE">Trash / Cleanup Queue</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Test Incoming Email Rule Engine</h3>
+          <p class="card-sub">Simulate any incoming email — important ones trigger a real popup notification; spam/promo gets routed per your policy.</p>
+        </div>
+      </div>
+      <form onsubmit="handleAddTestEmail(event)" class="grid" style="gap:10px;">
+        <div class="form-grid">
+          <label class="field">From Email<input id="em-sender" placeholder="alerts@hdfcbank.net or win@lottery.xyz" required /></label>
+          <label class="field">Sender Name<input id="em-name" placeholder="HDFC Bank / Unknown Sender" /></label>
+          <label class="field">Subject<input id="em-subject" placeholder="Urgent: Invoice due / Flat 60% off sale" required /></label>
+        </div>
+        <label class="field">Message Snippet<input id="em-snippet" placeholder="Enter short email body preview..." required /></label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary btn-sm">Scan &amp; Apply Policy</button>
+          <button type="button" class="btn btn-sm" onclick="fillSampleEmail('imp')">Fill Important</button>
+          <button type="button" class="btn btn-sm" onclick="fillSampleEmail('spam')">Fill Spam</button>
+          <button type="button" class="btn btn-sm" onclick="fillSampleEmail('promo')">Fill Promo</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="card-header">
+        <h3 class="card-title">Triaged Inbox</h3>
+        <button class="btn btn-danger btn-sm" id="btn-approve-all" onclick="approvePreviewQueue()" style="display:none;">Approve All Preview Trashes</button>
+      </div>
+      <div id="mail-list" class="item-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: CALLER ID -->
+  <section id="tab-caller" class="section">
+    <div class="grid two-col">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Unknown Number Lookup (Name &amp; Place)</h2>
+            <p class="card-sub">Offline Indian STD codes + mobile circle DB + TRAI 140/160 spam check + saved directory + optional API.</p>
+          </div>
+        </div>
+        <form onsubmit="handleCallerLookup(event)" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="lookup-input" placeholder="e.g. +91 98480 12345, 04023456789, 1408882345" style="flex:1;min-width:210px;" required />
+          <button class="btn btn-primary" type="submit">Identify Caller</button>
+        </form>
+        <div class="pill-row" style="margin-top:10px;">
+          <button class="pill" type="button" onclick="quickLookup('04023456789')">040 Hyd Landline</button>
+          <button class="pill" type="button" onclick="quickLookup('+919845112233')">9845 Bengaluru</button>
+          <button class="pill" type="button" onclick="quickLookup('+911408882345')">140 Spam</button>
+          <button class="pill" type="button" onclick="quickLookup('+911600991122')">160 Service</button>
+          <button class="pill" type="button" onclick="quickLookup('08662421234')">0866 Vijayawada</button>
+        </div>
+        <div id="lookup-result" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Save Name / Place or Report Spam</h2>
+            <p class="card-sub">Updates your DayPilot directory (stored locally in your browser).</p>
+          </div>
+        </div>
+        <form onsubmit="handleSaveCaller(event)" class="grid" style="gap:10px;">
+          <div class="form-grid">
+            <label class="field">Phone Number<input id="dir-num" placeholder="+919848012345" required /></label>
+            <label class="field">Caller Name<input id="dir-name" placeholder="e.g. Suresh (Courier)" required /></label>
+          </div>
+          <div class="form-grid">
+            <label class="field">Place (City / State)<input id="dir-place" placeholder="e.g. Vijayawada, AP" required /></label>
+            <label class="field">Spam Risk
+              <select id="dir-risk">
+                <option value="LOW">LOW — Trusted / Normal</option>
+                <option value="MEDIUM">MEDIUM — Caution</option>
+                <option value="HIGH">HIGH — Spam / Telemarketer</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">Tag / Note<input id="dir-tag" placeholder="Verified Delivery / Office / Spam Loan" /></label>
+          <button class="btn btn-primary btn-sm" type="submit" style="justify-self:start;">Save to Directory</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="card-header">
+        <h3 class="card-title">Recent Call Log — Identified Results</h3>
+        <span class="badge b-muted" id="call-stats-badge">0 calls</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Number</th>
+              <th>Name</th>
+              <th>Place / Circle</th>
+              <th>Operator / Type</th>
+              <th>Risk</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="call-log-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SMS SPLITTER -->
+  <section id="tab-sms" class="section">
+    <div class="grid kpi-grid" id="sms-kpis"></div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Paste &amp; Split Any SMS / Message</h2>
+          <p class="card-sub">Paste one message or multiple messages (separated by new lines) to split into Spam, Transaction, Amount Paid &amp; Amount Credited.</p>
+        </div>
+        <div class="pill-row">
+          <button class="btn btn-sm" onclick="exportSms('csv')">Export CSV</button>
+          <button class="btn btn-sm" onclick="exportSms('json')">Export JSON</button>
+        </div>
+      </div>
+      <form onsubmit="handleAddSms(event)" class="grid" style="gap:10px;">
+        <div class="form-grid" style="grid-template-columns:minmax(150px,220px) 1fr;">
+          <label class="field">Sender ID (Optional)<input id="sms-sender" placeholder="AD-HDFCBK / VK-ICICIB" /></label>
+          <label class="field">Message Text (one or more lines)<textarea id="sms-body" placeholder="e.g. Sent Rs.1,250.00 from HDFC A/C *4821 to Zomato via UPI Ref 1234567890" required></textarea></label>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary btn-sm">Split &amp; Classify SMS</button>
+          <button type="button" class="btn btn-sm" onclick="fillSampleSms('paid')">Sample Paid</button>
+          <button type="button" class="btn btn-sm" onclick="fillSampleSms('credited')">Sample Credited</button>
+          <button type="button" class="btn btn-sm" onclick="fillSampleSms('txn')">Sample OTP/Txn</button>
+          <button type="button" class="btn btn-sm" onclick="fillSampleSms('spam')">Sample Spam</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="card-header">
+        <div class="pill-row" id="sms-filter-pills">
+          <button class="pill active" data-sms="ALL">All</button>
+          <button class="pill" data-sms="AMOUNT_PAID">Amount Paid</button>
+          <button class="pill" data-sms="AMOUNT_CREDITED">Amount Credited</button>
+          <button class="pill" data-sms="TRANSACTION">Transaction / OTP</button>
+          <button class="pill" data-sms="SPAM">Spam</button>
+        </div>
+        <input id="sms-search" placeholder="Search merchant, bank, ref, text..." style="max-width:250px;" oninput="renderSms()" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Amount</th>
+              <th>Merchant / Source</th>
+              <th>Bank / Mode</th>
+              <th>Sender</th>
+              <th>Message</th>
+            </tr>
+          </thead>
+          <tbody id="sms-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: SETUP & ANDROID -->
+  <section id="tab-setup" class="section">
+    <div class="grid two-col">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Custom Mail Rules (Live)</h2>
+            <p class="card-sub">Edit comma-separated lists. Changes apply immediately to Smart Mail scanning.</p>
+          </div>
+          <button class="btn btn-sm" onclick="resetDemoData()">Reset All Demo Data</button>
+        </div>
+        <form onsubmit="saveCustomRules(event)" class="grid" style="gap:10px;">
+          <label class="field">VIP Senders (always Important popup)<input id="rule-vip" /></label>
+          <label class="field">Important Keywords<input id="rule-imp" /></label>
+          <label class="field">Spam Keywords<input id="rule-spam" /></label>
+          <label class="field">Unimportant / Newsletter Senders<input id="rule-unimp" /></label>
+          <button class="btn btn-primary btn-sm" type="submit" style="justify-self:start;">Save Rules &amp; Re-Scan</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Optional Live Caller ID API Keys</h2>
+            <p class="card-sub">Stored only in your browser's localStorage for optional enrichment. Leave blank to use free offline Indian DB.</p>
+          </div>
+        </div>
+        <form onsubmit="saveApiKeys(event)" class="grid" style="gap:10px;">
+          <label class="field">AbstractAPI Phone Validation Key<input id="key-abstract" type="password" placeholder="Optional" /></label>
+          <label class="field">Numverify API Key<input id="key-numverify" type="password" placeholder="Optional" /></label>
+          <button class="btn btn-primary btn-sm" type="submit" style="justify-self:start;">Save Keys Locally</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="grid two-col" style="margin-top:14px;">
+      <div class="card">
+        <h3 class="card-title">1. Free Gmail Automation (Google Apps Script — 5-Min Loop)</h3>
+        <p class="card-sub" style="margin-bottom:8px;">Open <code>script.google.com</code> → paste <code>apps_script/GmailTriage.gs</code> from the repo → add a 5-minute time trigger. Zero server &amp; zero OAuth app setup!</p>
+        <pre class="code-box">// Repo file: apps_script/GmailTriage.gs
+// Modes: "safe_trash" | "preview" | "auto_clean"
+// Optional Telegram Bot alert for Important Mail</pre>
+      </div>
+      <div class="card">
+        <h3 class="card-title">2. Free Python + GitHub Actions Automation</h3>
+        <p class="card-sub" style="margin-bottom:8px;">Matches WealthPilot's free runner. Add optional Repo Secrets under <strong>Settings → Secrets → Actions</strong>:</p>
+        <pre class="code-box">GMAIL_USER            = yourname@gmail.com
+GMAIL_APP_PASSWORD    = 16-char Google App Password
+DAYPILOT_MAIL_POLICY  = safe_trash  # or preview / auto_clean
+APPLY_MAIL_ACTIONS    = true        # false for dry-run
+TELEGRAM_BOT_TOKEN    = (optional)
+TELEGRAM_CHAT_ID      = (optional)</pre>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <h3 class="card-title">3. Native Android App (Kotlin) — Real Calls, Real SMS &amp; Real Gmail Popups</h3>
+      <p class="card-sub">Browsers cannot intercept phone calls or SMS directly, so DayPilot includes a complete native Kotlin Android project under <code>android/</code> in the repository:</p>
+      <div class="grid two-col" style="margin-top:10px;">
+        <div class="item-row">
+          <div class="item-main">
+            <div class="item-title">Incoming Call ID Popup</div>
+            <div class="item-meta"><code>CallScreeningService</code> + <code>CallerIdOverlayService</code> shows Name, Place, Circle &amp; Spam warning over unknown incoming calls.</div>
+          </div>
+        </div>
+        <div class="item-row">
+          <div class="item-main">
+            <div class="item-title">Real-Time 4-Way SMS Splitter</div>
+            <div class="item-meta"><code>SmsBroadcastReceiver</code> splits incoming SMS into Spam, Transaction, Amount Paid &amp; Amount Credited automatically.</div>
+          </div>
+        </div>
+        <div class="item-row">
+          <div class="item-main">
+            <div class="item-title">Gmail Notification Listener</div>
+            <div class="item-meta"><code>MailNotificationListener</code> reads incoming email alerts, fires high-priority popup for Important mail &amp; logs everything locally.</div>
+          </div>
+        </div>
+        <div class="item-row">
+          <div class="item-main">
+            <div class="item-title">Cloud APK Build Workflow</div>
+            <div class="item-meta"><code>.github/workflows/build_android_apk.yml</code> compiles a debug APK automatically on GitHub Actions!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    DayPilot Automation Suite • Runs 100% locally in your browser + optional Gmail IMAP, Google Apps Script &amp; Native Android companion app.
+  </footer>
+</main>
+
+<script>
+// ===== Embedded Fallback Data (works 100% offline + auto-syncs ./automation_data.json on GitHub Pages) =====
+const STD_CODES = {
+  "011":"New Delhi, Delhi NCR","022":"Mumbai, Maharashtra","033":"Kolkata, West Bengal","044":"Chennai, Tamil Nadu",
+  "040":"Hyderabad, Telangana","080":"Bengaluru, Karnataka","020":"Pune, Maharashtra","079":"Ahmedabad, Gujarat",
+  "0120":"Noida, Uttar Pradesh","0124":"Gurugram, Haryana","0141":"Jaipur, Rajasthan","0172":"Chandigarh",
+  "0253":"Nashik, Maharashtra","0261":"Surat, Gujarat","0265":"Vadodara, Gujarat","0361":"Guwahati, Assam",
+  "0422":"Coimbatore, Tamil Nadu","0452":"Madurai, Tamil Nadu","0471":"Thiruvananthapuram, Kerala","0484":"Kochi, Kerala",
+  "0512":"Kanpur, Uttar Pradesh","0522":"Lucknow, Uttar Pradesh","0612":"Patna, Bihar","0651":"Ranchi, Jharkhand",
+  "0674":"Bhubaneswar, Odisha","0712":"Nagpur, Maharashtra","0731":"Indore, Madhya Pradesh","0755":"Bhopal, Madhya Pradesh",
+  "0821":"Mysuru, Karnataka","0824":"Mangaluru, Karnataka","0861":"Nellore, Andhra Pradesh","0863":"Guntur, Andhra Pradesh",
+  "0866":"Vijayawada, Andhra Pradesh","0870":"Warangal, Telangana","0877":"Tirupati, Andhra Pradesh",
+  "0883":"Rajahmundry, Andhra Pradesh","0891":"Visakhapatnam, Andhra Pradesh"
+};
+
+const MOBILE_PREFIX = {
+  "9848":{place:"Andhra Pradesh & Telangana (Hyderabad)",operator:"Airtel"},
+  "9849":{place:"Andhra Pradesh & Telangana (Hyderabad)",operator:"Airtel"},
+  "9949":{place:"Andhra Pradesh & Telangana",operator:"Airtel"},
+  "9701":{place:"Andhra Pradesh & Telangana",operator:"Airtel"},
+  "9000":{place:"Andhra Pradesh & Telangana",operator:"Airtel"},
+  "9989":{place:"Andhra Pradesh & Telangana",operator:"Airtel"},
+  "9866":{place:"Andhra Pradesh & Telangana",operator:"Vi / Airtel"},
+  "9440":{place:"Andhra Pradesh & Telangana",operator:"BSNL"},
+  "9845":{place:"Karnataka (Bengaluru Circle)",operator:"Airtel"},
+  "9900":{place:"Karnataka (Bengaluru Circle)",operator:"Airtel"},
+  "9980":{place:"Karnataka (Bengaluru Circle)",operator:"Airtel"},
+  "9740":{place:"Karnataka",operator:"Airtel"},
+  "9448":{place:"Karnataka",operator:"BSNL"},
+  "9820":{place:"Mumbai, Maharashtra",operator:"Vi"},
+  "9821":{place:"Mumbai, Maharashtra",operator:"Airtel"},
+  "9833":{place:"Mumbai, Maharashtra",operator:"Vi"},
+  "9822":{place:"Maharashtra & Goa (Pune)",operator:"Vi"},
+  "9890":{place:"Maharashtra & Goa",operator:"Airtel"},
+  "9810":{place:"Delhi NCR",operator:"Airtel"},
+  "9811":{place:"Delhi NCR",operator:"Vi"},
+  "9818":{place:"Delhi NCR",operator:"Airtel"},
+  "9840":{place:"Chennai, Tamil Nadu",operator:"Airtel"},
+  "9842":{place:"Tamil Nadu (Coimbatore)",operator:"Airtel"},
+  "9894":{place:"Tamil Nadu",operator:"Airtel"},
+  "9825":{place:"Gujarat (Ahmedabad)",operator:"Vi"},
+  "9846":{place:"Kerala (Kochi)",operator:"Vi"},
+  "9830":{place:"Kolkata, West Bengal",operator:"Vi"},
+  "9829":{place:"Rajasthan (Jaipur)",operator:"Airtel"},
+  "9814":{place:"Punjab (Chandigarh)",operator:"Vi"},
+  "9839":{place:"Uttar Pradesh (East)",operator:"Vi"},
+  "9826":{place:"Madhya Pradesh & Chhattisgarh",operator:"Airtel"},
+  "9431":{place:"Bihar & Jharkhand",operator:"BSNL"},
+  "9437":{place:"Odisha",operator:"BSNL"}
+};
+
+const DEFAULT_RULES = {
+  vip_senders: ["hr@","boss@","manager@","alerts@hdfcbank","alerts@icicibank","alerts@sbi","donotreply@incometax","groww.in","zerodha.com","gov.in","nic.in"],
+  important_keywords: ["urgent","action required","interview","offer letter","salary","payslip","invoice due","payment due","statement","security alert","password changed","new sign-in","tax","itr","otp","flight ticket","boarding pass","booking confirmed","medical","deadline","bank alert"],
+  spam_keywords: ["congratulations you won","claim your prize","lottery","jackpot","pre-approved loan","instant loan","zero collateral","double your money","verify kyc now","account suspended click","casino","rummy bonus","betting","bit.ly/","tinyurl.com/"],
+  unimportant_senders: ["newsletter@","promo@","promotions@","marketing@","offers@","deals@","digest@","social@","notifications@facebook","info@linkedin"]
+};
+
+const DEFAULT_DIRECTORY = [
+  {number:"+919848012345",name:"Ravi Kumar (Delivery)",place:"Madhapur, Hyderabad, Telangana",operator:"Airtel",spam_risk:"LOW",tag:"Verified Delivery"},
+  {number:"+911408882345",name:"Telemarketer — Personal Loan Offer",place:"Mumbai Telecom Circle (140 Series)",operator:"Telemarketer",spam_risk:"HIGH",tag:"Spam / Sales"},
+  {number:"+918045671234",name:"HDFC Bank Customer Care",place:"Bengaluru, Karnataka",operator:"Landline",spam_risk:"LOW",tag:"Verified Bank"},
+  {number:"+911600991122",name:"Service Alert — Bank / OTP Verification",place:"India (TRAI 160 Service Series)",operator:"Service Line",spam_risk:"LOW",tag:"Official Service"}
+];
+
+const DEFAULT_EMAILS = [
+  {id:"m-101",sender:"alerts@hdfcbank.net",sender_name:"HDFC Bank Alerts",subject:"Security Alert: New sign-in & monthly statement ready",snippet:"Your HDFC savings account statement for Dec 2026 is ready. If you did not authorize a new sign-in from Hyderabad, contact us immediately.",received_at:"2026-12-31T04:10:00Z",has_attachments:true},
+  {id:"m-102",sender:"hr@acmetech.in",sender_name:"Priya Sharma (HR)",subject:"Urgent: Interview confirmation & Offer letter next steps",snippet:"Hi Girish, please confirm your availability for the final round discussion tomorrow at 11:00 AM IST. Action required today.",received_at:"2026-12-31T03:45:00Z"},
+  {id:"m-103",sender:"deals@megashop-offers.in",sender_name:"MegaShop Flash Sale",subject:"FLASH SALE: Flat 60% OFF on Winter Wear + Coupon Code!",snippet:"Weekend deal ends midnight! Use code SAVE60 for special discount. Unsubscribe anytime.",received_at:"2026-12-31T03:20:00Z"},
+  {id:"m-104",sender:"winner@prize-claim-fast.xyz",sender_name:"Lucky Jackpot Center",subject:"CONGRATULATIONS YOU WON ₹25,00,000 LOTTERY PRIZE!!!",snippet:"Claim your prize now! Verify KYC now by clicking http://bit.ly/claim-fast2026 immediately.",received_at:"2026-12-31T02:55:00Z"},
+  {id:"m-105",sender:"donotreply@incometax.gov.in",sender_name:"Income Tax India",subject:"ITR e-Verification Acknowledgement & Tax Filing Reminder",snippet:"Your ITR acknowledgement receipt for AY 2026-27 is generated. Please review the attached statement.",received_at:"2026-12-31T02:15:00Z",has_attachments:true},
+  {id:"m-106",sender:"digest@socialupdates.net",sender_name:"Social Weekly Digest",subject:"Top stories for you & 12 people you may know",snippet:"Here is your weekly digest of trending posts. Unsubscribe from digest emails in settings.",received_at:"2026-12-31T01:40:00Z"},
+  {id:"m-107",sender:"loans@quickcash-india.top",sender_name:"InstantCash Loans",subject:"Pre-approved instant loan Rs 5,00,000 zero collateral",snippet:"Double your money or get instant loan in 2 minutes! Click http://tinyurl.com/fastcash99 today.",received_at:"2026-12-31T01:10:00Z"},
+  {id:"m-108",sender:"noreply@indigo.in",sender_name:"IndiGo Airlines",subject:"Booking confirmed: Flight ticket & boarding pass HYD → BLR",snippet:"Your flight ticket 6E-512 departing 02 Jan 2027 is confirmed. Boarding pass attached.",received_at:"2026-12-30T23:30:00Z",has_attachments:true},
+  {id:"m-109",sender:"promotions@streamnow.in",sender_name:"StreamNow Deals",subject:"Recommended for you: Weekend binge special discount",snippet:"Upgrade your plan for 30% off. Unsubscribe from promotional offers at any time.",received_at:"2026-12-30T22:05:00Z"}
+];
+
+const DEFAULT_CALL_LOG = [
+  "+919848012345","+911408882345","+918045671234","+919845112233","04023456789",
+  "+911600991122","+919810445566","+919820778899","08662421234","+14155550199"
+];
+
+const DEFAULT_SMS = [
+  {id:"s-201",sender:"AD-HDFCBK",body:"Sent Rs.1,450.00 from HDFC Bank A/C *4821 to Swiggy on 31-12-26 via UPI. UPI Ref 636512994411.",received_at:"2026-12-31T04:02:00Z"},
+  {id:"s-202",sender:"VK-ICICIB",body:"Dear Customer, INR 72,500.00 credited to your A/c XX9042 on 31-12-26 by NEFT Salary from ACME TECH PVT LTD. Ref NEFT99882211.",received_at:"2026-12-31T03:30:00Z"},
+  {id:"s-203",sender:"VM-SBIINB",body:"Your OTP for online transaction of Rs. 2,999.00 at Amazon is 482913. Do not share OTP with anyone.",received_at:"2026-12-31T03:15:00Z"},
+  {id:"s-204",sender:"JD-LOANSX",body:"CONGRATS! Pre-approved instant loan of Rs 5,00,000 credited in 5 mins! Click http://bit.ly/loan-now99 to claim now.",received_at:"2026-12-31T02:50:00Z"},
+  {id:"s-205",sender:"AX-AXISBK",body:"Your A/c XX3310 is debited for Rs 650.00 on 30-12-26 and credited to Metro Rail Hyd via UPI Ref 776611220033.",received_at:"2026-12-30T21:18:00Z"},
+  {id:"s-206",sender:"BP-PAYTMB",body:"Refund of Rs.899.00 received from Flipkart into your Bank A/c XX4821 via UPI. Ref 441122889900.",received_at:"2026-12-30T19:45:00Z"},
+  {id:"s-207",sender:"TX-WINRMY",body:"Play Rummy Bonus Rs 10,000 FREE! Limited jackpot offer. Tap link https://tinyurl.com/rummy-bonus-in",received_at:"2026-12-30T18:22:00Z"},
+  {id:"s-208",sender:"VM-HDFCBK",body:"Alert: Transaction of Rs. 4,200.00 on HDFC Credit Card XX7712 failed due to insufficient balance.",received_at:"2026-12-30T17:10:00Z"},
+  {id:"s-209",sender:"AD-SBIBNK",body:"Your SBI A/C XX6102 debited by Rs 12,000.00 on 30-12-26 transfer to Home Rent via IMPS. Ref IMPS55443322.",received_at:"2026-12-30T15:00:00Z"},
+  {id:"s-210",sender:"JD-KYCSEC",body:"URGENT: Your bank KYC blocked today! Update immediately at http://bit.ly/kyc-verify-now or account suspended.",received_at:"2026-12-30T13:45:00Z"},
+  {id:"s-211",sender:"VK-KOTAKB",body:"Cashback Rs.250.00 credited to Kotak A/c XX2209 from PhonePe Rewards on 30-12-26.",received_at:"2026-12-30T12:12:00Z"},
+  {id:"s-212",sender:"AD-ICICIB",body:"UPI AutoPay mandate created for Netflix Rs 649.00 monthly on A/c XX9042.",received_at:"2026-12-30T10:30:00Z"}
+];
+
+// ===== State =====
+const LS_KEY = "daypilot_state_v1";
+let state = loadState();
+let mailFilter = "ALL";
+let smsFilter = "ALL";
+let activeCallNumber = null;
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+    if (saved && saved.emails && saved.sms && saved.directory) return saved;
+  } catch (e) {}
+  return {
+    policy: "safe_trash",
+    rules: structuredClone(DEFAULT_RULES),
+    emails: structuredClone(DEFAULT_EMAILS),
+    emailOverrides: {}, // id -> {category, action}
+    directory: structuredClone(DEFAULT_DIRECTORY),
+    callLog: structuredClone(DEFAULT_CALL_LOG),
+    sms: structuredClone(DEFAULT_SMS),
+    theme: window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
+    apiKeys: { abstract: "", numverify: "" }
+  };
+}
+function saveState() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function resetDemoData() {
+  localStorage.removeItem(LS_KEY);
+  state = loadState();
+  applyTheme();
+  populateRuleInputs();
+  renderAll();
+  showToast("Reset Complete", "Restored default DayPilot demo inbox, call log, directory & SMS.", "info");
+}
+
+// ===== Helpers =====
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const fmtINR = n => "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", state.theme || "light");
+  document.getElementById("btn-theme").textContent = state.theme === "dark" ? "Light Mode" : "Dark Mode";
+}
+function toggleTheme() {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  saveState(); applyTheme();
+}
+
+function requestNotifPermission() {
+  if (!("Notification" in window)) {
+    showToast("In-App Popups Active", "Browser Notification API is unavailable here; using rich in-app popup cards.", "info");
+    return;
+  }
+  Notification.requestPermission().then(p => {
+    updateNotifBtn();
+    showToast("Notifications " + p.toUpperCase(), p === "granted" ? "Important emails & alerts will trigger OS popup notifications!" : "In-app toast popups remain active.", p === "granted" ? "ok" : "warn");
+  });
+}
+function updateNotifBtn() {
+  const btn = document.getElementById("btn-notify-perm");
+  if (!("Notification" in window)) { btn.textContent = "In-App Popups On"; return; }
+  if (Notification.permission === "granted") btn.textContent = "Popups Enabled ✓";
+  else if (Notification.permission === "denied") btn.textContent = "In-App Popups On";
+  else btn.textContent = "Enable Popups";
+}
+
+function showToast(title, message, kind = "ok") {
+  const stack = document.getElementById("toast-stack");
+  const el = document.createElement("div");
+  el.className = "toast " + (kind === "warn" ? "warn" : kind === "danger" ? "danger" : kind === "info" ? "info" : "");
+  el.innerHTML = `<div class="toast-head"><span class="toast-title">${esc(title)}</span><button class="toast-close" onclick="this.closest('.toast').remove()">×</button></div><div class="toast-msg">${esc(message)}</div>`;
+  stack.prepend(el);
+  setTimeout(() => el.remove(), 5500);
+  if (kind === "ok" || kind === "info") {
+    if ("Notification" in window && Notification.permission === "granted") {
+      try { new Notification("DayPilot: " + title, { body: message }); } catch (e) {}
+    }
+  }
+}
+
+// ===== Mail Triage Engine (mirrors src/mail_triage.py) =====
+function classifyEmail(mail) {
+  const ov = state.emailOverrides[mail.id];
+  const r = state.rules;
+  const senderL = (mail.sender || "").toLowerCase();
+  const subj = mail.subject || "";
+  const hay = `${subj} ${mail.snippet || ""}`.toLowerCase();
+
+  let score = 50;
+  const reasons = [];
+  const vip = r.vip_senders.find(v => v && senderL.includes(v.toLowerCase()));
+  if (vip) { score += 40; reasons.push(`VIP sender (${vip})`); }
+  const impHits = r.important_keywords.filter(k => k && hay.includes(k.toLowerCase()));
+  if (impHits.length) { score += Math.min(35, impHits.length * 18); reasons.push(`Keyword: ${impHits.slice(0,2).join(", ")}`); }
+  if (mail.has_attachments && score >= 50) { score += 10; reasons.push("Has attachment"); }
+  const spamHits = r.spam_keywords.filter(k => k && hay.includes(k.toLowerCase()));
+  if (spamHits.length) { score -= Math.min(70, spamHits.length * 35); reasons.push(`Spam signal: ${spamHits.slice(0,2).join(", ")}`); }
+  const badLink = /(https?:\/\/(?:bit\.ly|tinyurl\.com|cutt\.ly|rb\.gy)\/|\bwin\s+₹|\bclaim\s+₹)/i.test(hay);
+  if (badLink) { score -= 30; reasons.push("Suspicious link"); }
+  const unimpSender = r.unimportant_senders.find(u => u && senderL.includes(u.toLowerCase()));
+  if (unimpSender && !vip) { score -= 30; reasons.push(`Promo sender (${unimpSender})`); }
+  const unimpKw = ["unsubscribe","flash sale","mega sale","coupon code","weekly digest","special discount","weekend deal"].filter(k => hay.includes(k));
+  if (unimpKw.length && !vip) { score -= Math.min(35, unimpKw.length * 15); reasons.push(`Newsletter/promo`); }
+  score = Math.max(0, Math.min(100, score));
+
+  const trusted = ["gov.in","nic.in","hdfcbank","icicibank","sbi.co.in","groww.in"].some(d => senderL.includes(d));
+  let category = "UNIMPORTANT";
+  if (ov && ov.category) category = ov.category;
+  else if ((spamHits.length || badLink) && !trusted) category = "SPAM";
+  else if (score >= 68 || vip) category = "IMPORTANT";
+  else category = "UNIMPORTANT";
+
+  let action = "POPUP_NOTIFY";
+  if (ov && ov.action) action = ov.action;
+  else if (category === "IMPORTANT") action = "POPUP_NOTIFY";
+  else if (category === "SPAM") action = state.policy === "preview" ? "PREVIEW_TRASH" : state.policy === "auto_clean" ? "DELETE_IMMEDIATELY" : "MOVE_TO_TRASH";
+  else action = state.policy === "preview" ? "PREVIEW_TRASH" : state.policy === "auto_clean" ? "ARCHIVE" : "MOVE_TO_TRASH";
+
+  return { ...mail, category, score, action, notify: action === "POPUP_NOTIFY", reasons: reasons.length ? reasons : ["Inbox rule heuristics"] };
+}
+
+// ===== Caller ID Engine (mirrors src/caller_id.py) =====
+function normalizeNum(raw) {
+  const d = String(raw || "").replace(/\D+/g, "");
+  if (!d) return "";
+  if (d.startsWith("0091") && d.length === 14) return "+91" + d.slice(4);
+  if (d.startsWith("91") && d.length === 12) return "+" + d;
+  if ((d.startsWith("140") || d.startsWith("160")) && d.length === 10) return "+91" + d;
+  if (d.length === 10 && "6789".includes(d[0])) return "+91" + d;
+  if (d.startsWith("0") && d.length === 11 && "6789".includes(d[1])) return "+91" + d.slice(1);
+  if (String(raw || "").trim().startsWith("+")) return "+" + d;
+  return d;
+}
+
+function lookupCaller(raw) {
+  const norm = normalizeNum(raw);
+  const hit = state.directory.find(x => normalizeNum(x.number) === norm && norm);
+  if (hit) return { raw, normalized: norm, name: hit.name, place: hit.place, operator: hit.operator || "Mobile", line_type: hit.spam_risk === "HIGH" ? "TELEMARKETER" : "MOBILE", spam_risk: hit.spam_risk || "LOW", tag: hit.tag || "Saved Contact", source: "Directory" };
+  const digits = norm.replace(/^\+/, "");
+  const nat = digits.startsWith("91") && digits.length === 12 ? digits.slice(2) : digits;
+  if (nat.startsWith("140")) return { raw, normalized: norm, name:"Suspected Telemarketer (Promo)", place:"India (TRAI 140 Series)", operator:"Telemarketer", line_type:"TELEMARKETER", spam_risk:"HIGH", tag:"Spam / Sales", source:"Offline DB" };
+  if (nat.startsWith("160")) return { raw, normalized: norm, name:"Service / Transactional Caller", place:"India (TRAI 160 Service Series)", operator:"Bank / Govt / Service", line_type:"SERVICE", spam_risk:"LOW", tag:"Official Service", source:"Offline DB" };
+  if (nat.startsWith("1800") || nat.startsWith("1860")) return { raw, normalized: norm, name:"Toll-Free Customer Care", place:"India (National Toll-Free)", operator:"Toll-Free", line_type:"TOLL_FREE", spam_risk:"LOW", tag:"Support Line", source:"Offline DB" };
+  const stdCand = nat.startsWith("0") ? nat : "0" + nat;
+  for (const len of [4, 3]) {
+    const p = stdCand.slice(0, len);
+    if (STD_CODES[p]) return { raw, normalized: norm, name:`Unknown Landline (${STD_CODES[p].split(",")[0]})`, place:STD_CODES[p], operator:"Fixed Landline", line_type:"LANDLINE", spam_risk:"LOW", tag:"Landline", source:"Offline DB" };
+  }
+  if (nat.length === 10 && "6789".includes(nat[0])) {
+    const m = MOBILE_PREFIX[nat.slice(0,4)] || { place:"India (Mobile Circle)", operator:nat[0]==="6"?"Reliance Jio":"Airtel / Jio / Vi" };
+    const rep = /(\d)\1{4,}/.test(nat);
+    return { raw, normalized: norm, name: rep ? "Suspicious Pattern Caller" : "Unknown Caller", place:m.place, operator:m.operator, line_type:"MOBILE", spam_risk:rep?"MEDIUM":"LOW", tag:rep?"Caution":"Unverified Mobile", source:"Offline DB" };
+  }
+  if (norm.startsWith("+") && !norm.startsWith("+91")) return { raw, normalized: norm, name:"Unknown International Caller", place:`International (${norm.slice(0,4)}...)`, operator:"International", line_type:"UNKNOWN", spam_risk:"MEDIUM", tag:"Intl / Caution", source:"Offline DB" };
+  return { raw, normalized: norm || raw, name:"Unknown Caller", place:"Location Unavailable", operator:"Unknown", line_type:"UNKNOWN", spam_risk:"MEDIUM", tag:"Unverified", source:"Offline DB" };
+}
+
+// ===== 4-Way SMS Splitter (mirrors src/sms_splitter.py) =====
+function classifySms(msg) {
+  const body = (msg.body || "").trim();
+  const bl = body.toLowerCase();
+  const sender = msg.sender || "UNKNOWN";
+  const amtM = body.match(/(?:INR|RS\.?|₹)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
+  const amount = amtM ? parseFloat(amtM[1].replace(/,/g, "")) : null;
+  const acctM = body.match(/(?:A\/C|ACCT|ACCOUNT|CARD)\s*(?:NO\.?|ENDING|NUMBER|XX+|\*+|X+)?\s*[*X]{0,6}(\d{3,4})\b/i);
+  const refM = body.match(/(?:UPI\s*REF|REF(?:\s*NO\.?)?|TXN\s*ID|IMPS\s*REF|RRN)[:\s#-]*([A-Z0-9]{6,22})/i);
+  const banks = [["HDFC Bank",/\bHDFC\b/i],["ICICI Bank",/\bICICI\b/i],["SBI",/\bSBI\b/i],["Axis Bank",/\bAXIS\b/i],["Kotak Bank",/\bKOTAK\b/i],["Paytm",/\bPAYTM\b/i],["PhonePe",/\bPHONEPE\b/i],["Google Pay",/\bGPAY\b|GOOGLE\s*PAY/i]];
+  const bank = (banks.find(([,re]) => re.test(sender + " " + body)) || [])[0] || null;
+  const modes = [["UPI",/\bUPI\b/i],["IMPS",/\bIMPS\b/i],["NEFT",/\bNEFT\b/i],["RTGS",/\bRTGS\b/i],["Card",/\b(?:DEBIT|CREDIT)\s*CARD\b/i],["ATM",/\bATM\b|\bWITHDRAWN\b/i],["Auto-Debit",/\bAUTO[- ]?DEBIT\b|\bMANDATE\b/i]];
+  const mode = (modes.find(([,re]) => re.test(body)) || [])[0] || null;
+
+  const spamRes = [/\b(?:won|winner|jackpot|lottery|prize)\b/i,/\b(?:instant|pre[- ]?approved)\s+(?:personal\s+)?loan\b/i,/\b(?:click\s+here|claim\s+now|tap\s+link)\b/i,/\b(?:bit\.ly|tinyurl\.com|cutt\.ly|rb\.gy)\b/i,/kyc\s+(?:blocked|suspended|expired).{0,35}(?:http|click|verify)/i,/\b(?:rummy|casino|betting|bonus\s+rs)\b/i,/\b(?:flat\s+\d+%\s+off|flash\s+sale|mega\s+sale|coupon)\b/i];
+  const spamHits = spamRes.filter(re => re.test(bl)).length;
+  const suspUrl = /https?:\/\/\S+/i.test(bl) && !bank;
+  if (spamHits && (!bank || spamHits >= 2 || suspUrl || bl.includes("bit.ly") || bl.includes("tinyurl"))) {
+    return { ...msg, category:"SPAM", amount:null, counterparty:null, bank:null, mode:null, account_last4:null, ref_id:null, otp_code:null };
+  }
+
+  const otpRes = [/\botp\b/i,/\bone[- ]time\s+password\b/i,/\bdo\s+not\s+share\b/i,/\bfailed\b/i,/\bdeclined\b/i,/\binsufficient\s+balance\b/i,/\bmandate\s+(?:created|registered)/i,/\bautopay\s+(?:created|registered)/i,/\bcard\s+limit\b/i,/\bstatement\s+(?:generated|ready)/i];
+  if (otpRes.some(re => re.test(bl))) {
+    const codeM = body.match(/(?:otp|code|password)\D{0,18}(\d{4,8})\b/i);
+    return { ...msg, category:"TRANSACTION", amount, counterparty: codeM ? `OTP: ${codeM[1]}` : null, bank, mode, account_last4: acctM ? acctM[1] : null, ref_id: refM ? refM[1] : null, otp_code: codeM ? codeM[1] : null };
+  }
+
+  const paid = /\b(?:debited|paid\s+(?:to|via|at|rs|inr|₹)|sent\s+(?:rs|inr|₹)|spent|withdrawn|purchased?|deducted|charged|transfer\s+to|transferred\s+to)\b/i.test(bl);
+  const cred = /\b(?:credited|received\s+(?:rs|inr|₹|payment)|deposited|refund(?:ed)?|cashback|salary|dividend|reversed|interest\s+credited)\b/i.test(bl);
+  if (paid) {
+    const m = body.match(/(?:paid\s+to|sent\s+to|transfer\s+to|transferred\s+to|credited\s+to|to)\s+([A-Za-z0-9@._&' -]{2,30}?)(?:\s+on\b|\s+via\b|\s+ref\b|\s+upi\b|[.,;]|$)/i);
+    return { ...msg, category:"AMOUNT_PAID", amount, counterparty: m ? m[1].trim() : "Merchant / Payee", bank, mode, account_last4: acctM ? acctM[1] : null, ref_id: refM ? refM[1] : null };
+  }
+  if (cred) {
+    const m = body.match(/(?:from|by)\s+([A-Za-z0-9@._&' -]{2,30}?)(?:\s+on\b|\s+via\b|\s+ref\b|\s+upi\b|[.,;]|$)/i) || body.match(/\b(refund|cashback|salary|dividend|interest)\b/i);
+    return { ...msg, category:"AMOUNT_CREDITED", amount, counterparty: m ? m[1].trim() : "Incoming Source", bank, mode, account_last4: acctM ? acctM[1] : null, ref_id: refM ? refM[1] : null };
+  }
+  if (bank || amount !== null || /\b(?:txn|transaction|order|delivered|balance)\b/i.test(bl)) {
+    return { ...msg, category:"TRANSACTION", amount, counterparty:null, bank, mode, account_last4: acctM ? acctM[1] : null, ref_id: refM ? refM[1] : null };
+  }
+  return { ...msg, category:/offer|sale|discount|free|http/i.test(bl) ? "SPAM" : "TRANSACTION", amount:null, counterparty:null, bank:null, mode:null };
+}
+
+// ===== Rendering =====
+function switchTab(tab) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === "tab-" + tab));
+}
+document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+document.querySelectorAll("#mail-policy-seg button").forEach(b => b.addEventListener("click", () => {
+  state.policy = b.dataset.policy;
+  saveState(); renderMail(); renderOverview();
+  showToast("Policy Updated", `Email cleanup switched to: ${b.textContent}`, "info");
+}));
+document.querySelectorAll("#mail-filter-pills .pill").forEach(p => p.addEventListener("click", () => {
+  mailFilter = p.dataset.filter;
+  document.querySelectorAll("#mail-filter-pills .pill").forEach(x => x.classList.toggle("active", x === p));
+  renderMail();
+}));
+document.querySelectorAll("#sms-filter-pills .pill").forEach(p => p.addEventListener("click", () => {
+  smsFilter = p.dataset.sms;
+  document.querySelectorAll("#sms-filter-pills .pill").forEach(x => x.classList.toggle("active", x === p));
+  renderSms();
+}));
+
+function renderAll() {
+  renderOverview();
+  renderMail();
+  renderCalls();
+  renderSms();
+}
+
+function renderOverview() {
+  const mails = state.emails.map(classifyEmail);
+  const impMails = mails.filter(m => m.category === "IMPORTANT" && m.action === "POPUP_NOTIFY");
+  const cleanedMails = mails.filter(m => ["MOVE_TO_TRASH","DELETE_IMMEDIATELY","ARCHIVE","PREVIEW_TRASH"].includes(m.action));
+  const calls = state.callLog.map(lookupCaller);
+  const spamCalls = calls.filter(c => c.spam_risk === "HIGH");
+  const smsList = state.sms.map(classifySms);
+  const paid = smsList.filter(s => s.category === "AMOUNT_PAID");
+  const cred = smsList.filter(s => s.category === "AMOUNT_CREDITED");
+  const spamS = smsList.filter(s => s.category === "SPAM");
+  const txnS = smsList.filter(s => s.category === "TRANSACTION");
+  const paidSum = paid.reduce((a, b) => a + (b.amount || 0), 0);
+  const credSum = cred.reduce((a, b) => a + (b.amount || 0), 0);
+
+  document.getElementById("cnt-mail").textContent = mails.length;
+  document.getElementById("cnt-caller").textContent = calls.length;
+  document.getElementById("cnt-sms").textContent = smsList.length;
+
+  document.getElementById("overview-kpis").innerHTML = `
+    <div class="card"><div class="kpi-label">Important Mail Popups</div><div class="kpi-val tabular" style="color:var(--primary)">${impMails.length}</div><div class="kpi-foot">Out of ${mails.length} scanned</div></div>
+    <div class="card"><div class="kpi-label">Spam &amp; Promo Cleaned</div><div class="kpi-val tabular" style="color:var(--red)">${cleanedMails.length}</div><div class="kpi-foot">Policy: ${esc(state.policy.replace("_"," "))}</div></div>
+    <div class="card"><div class="kpi-label">Calls Identified</div><div class="kpi-val tabular" style="color:var(--blue)">${calls.length}</div><div class="kpi-foot">${spamCalls.length} high-spam telemarketer</div></div>
+    <div class="card"><div class="kpi-label">Amount Paid (SMS)</div><div class="kpi-val tabular" style="color:var(--amber)">${fmtINR(paidSum)}</div><div class="kpi-foot">${paid.length} debit alerts</div></div>
+    <div class="card"><div class="kpi-label">Amount Credited (SMS)</div><div class="kpi-val tabular" style="color:var(--primary)">${fmtINR(credSum)}</div><div class="kpi-foot">${cred.length} credit alerts</div></div>
+    <div class="card"><div class="kpi-label">Net Cashflow</div><div class="kpi-val tabular">${fmtINR(credSum - paidSum)}</div><div class="kpi-foot">${spamS.length} spam SMS blocked</div></div>
+  `;
+
+  // SVG Donut Chart
+  const parts = [
+    { label:"Amount Credited", count: cred.length, color:"#00b386" },
+    { label:"Amount Paid", count: paid.length, color:"#f59e0b" },
+    { label:"Transaction / OTP", count: txnS.length, color:"#2563eb" },
+    { label:"Spam", count: spamS.length, color:"#dc2626" }
+  ];
+  const total = Math.max(1, smsList.length);
+  const r = 56, circ = 2 * Math.PI * r;
+  let offset = 0;
+  const arcs = parts.map(p => {
+    const len = (p.count / total) * circ;
+    const svg = `<circle cx="72" cy="72" r="${r}" fill="none" stroke="${p.color}" stroke-width="20" stroke-dasharray="${len} ${circ - len}" stroke-dashoffset="${-offset}" transform="rotate(-90 72 72)" />`;
+    offset += len;
+    return svg;
+  }).join("");
+  document.getElementById("sms-donut-wrap").innerHTML = `
+    <svg width="144" height="144" viewBox="0 0 144 144">
+      ${arcs}
+      <text x="72" y="69" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${smsList.length}</text>
+      <text x="72" y="86" text-anchor="middle" font-size="10" font-weight="700" fill="#8b97a8">MESSAGES</text>
+    </svg>
+    <div style="display:flex;flex-direction:column;gap:8px;min-width:175px;">
+      ${parts.map(p => `<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:12.5px;">
+        <span style="display:flex;align-items:center;gap:7px;"><span style="width:10px;height:10px;border-radius:3px;background:${p.color};display:inline-block;"></span>${p.label}</span>
+        <strong class="tabular">${p.count}</strong>
+      </div>`).join("")}
+    </div>
+  `;
+
+  const maxCash = Math.max(1, paidSum, credSum);
+  document.getElementById("cashflow-bars").innerHTML = `
+    <div style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px;"><span>Amount Credited (${cred.length} msgs)</span><strong class="tabular" style="color:var(--primary)">${fmtINR(credSum)}</strong></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(credSum/maxCash)*100}%;background:var(--primary);"></div></div>
+    </div>
+    <div style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px;"><span>Amount Paid (${paid.length} msgs)</span><strong class="tabular" style="color:var(--amber)">${fmtINR(paidSum)}</strong></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(paidSum/maxCash)*100}%;background:var(--amber);"></div></div>
+    </div>
+    <div style="padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);font-size:12.5px;display:flex;justify-content:space-between;">
+      <span>Net Cashflow (Credited − Paid)</span>
+      <strong class="tabular" style="color:${credSum-paidSum>=0?'var(--primary)':'var(--red)'}">${fmtINR(credSum - paidSum)}</strong>
+    </div>
+  `;
+
+  document.getElementById("overview-mail-list").innerHTML = impMails.slice(0,4).map(m => `
+    <div class="item-row">
+      <div class="item-main">
+        <div class="item-title"><span class="badge b-green">IMPORTANT</span> ${esc(m.subject)}</div>
+        <div class="item-meta">${esc(m.sender_name)} &lt;${esc(m.sender)}&gt;</div>
+      </div>
+      <button class="btn btn-sm" onclick="showToast('${esc(m.sender_name)}','${esc(m.subject)}','ok')">Popup</button>
+    </div>`).join("") || `<div class="empty">No important emails right now.</div>`;
+
+  document.getElementById("overview-call-list").innerHTML = calls.slice(0,4).map(c => `
+    <div class="item-row">
+      <div class="item-main">
+        <div class="item-title">${esc(c.name)} <span class="badge ${c.spam_risk==='HIGH'?'b-red':c.spam_risk==='MEDIUM'?'b-amber':'b-green'}">${c.spam_risk}</span></div>
+        <div class="item-meta tabular">${esc(c.normalized)} • ${esc(c.place)}</div>
+      </div>
+      <button class="btn btn-sm" onclick="simulateCall('${esc(c.normalized)}')">Ring</button>
+    </div>`).join("");
+}
+
+function renderMail() {
+  document.querySelectorAll("#mail-policy-seg button").forEach(b => b.classList.toggle("active", b.dataset.policy === state.policy));
+  const mails = state.emails.map(classifyEmail);
+  const imp = mails.filter(m => m.category === "IMPORTANT").length;
+  const unimp = mails.filter(m => m.category === "UNIMPORTANT").length;
+  const spam = mails.filter(m => m.category === "SPAM").length;
+  const prevQ = mails.filter(m => m.action === "PREVIEW_TRASH").length;
+  const trash = mails.filter(m => ["MOVE_TO_TRASH","DELETE_IMMEDIATELY"].includes(m.action)).length;
+
+  document.getElementById("mail-summary-strip").innerHTML = `
+    <span class="badge b-green">Important Popups: ${imp}</span>
+    <span class="badge b-amber">Unimportant: ${unimp}</span>
+    <span class="badge b-red">Spam: ${spam}</span>
+    <span class="badge b-muted">Trashed/Deleted: ${trash}</span>
+    ${prevQ ? `<span class="badge b-violet">Awaiting Preview Approval: ${prevQ}</span>` : ""}
+  `;
+  document.getElementById("btn-approve-all").style.display = prevQ > 0 ? "inline-flex" : "none";
+
+  const filtered = mails.filter(m => {
+    if (mailFilter === "ALL") return true;
+    if (mailFilter === "QUEUE") return ["MOVE_TO_TRASH","DELETE_IMMEDIATELY","ARCHIVE","PREVIEW_TRASH"].includes(m.action);
+    return m.category === mailFilter;
+  });
+
+  const actionLabels = {
+    POPUP_NOTIFY: ["Popup Alert Sent", "b-green"],
+    MOVE_TO_TRASH: ["Moved to Trash (30d)", "b-red"],
+    DELETE_IMMEDIATELY: ["Auto-Deleted", "b-red"],
+    ARCHIVE: ["Archived Silently", "b-amber"],
+    PREVIEW_TRASH: ["Pending Your Approval", "b-violet"],
+    KEPT: ["Kept in Inbox", "b-blue"]
+  };
+
+  document.getElementById("mail-list").innerHTML = filtered.map(m => {
+    const [aText, aCls] = actionLabels[m.action] || [m.action, "b-muted"];
+    const catCls = m.category === "IMPORTANT" ? "b-green" : m.category === "SPAM" ? "b-red" : "b-amber";
+    const isTrashed = ["MOVE_TO_TRASH","DELETE_IMMEDIATELY","ARCHIVE"].includes(m.action);
+    return `
+      <div class="item-row ${isTrashed?'trashed':''}">
+        <div class="item-main">
+          <div class="item-title">
+            <span class="badge ${catCls}">${m.category}</span>
+            <span class="badge ${aCls}">${aText}</span>
+            <span>${esc(m.subject)}</span>
+          </div>
+          <div class="item-meta">From: <strong>${esc(m.sender_name)}</strong> &lt;${esc(m.sender)}&gt; • Score: <strong>${m.score}/100</strong> • ${esc(m.reasons.join(" · "))}</div>
+          <div class="item-body">${esc(m.snippet)}</div>
+        </div>
+        <div class="item-actions">
+          ${m.category === "IMPORTANT" ? `<button class="btn btn-sm" onclick="showToast('${esc(m.sender_name)}','${esc(m.subject)}','ok')">Popup</button>` : ""}
+          ${isTrashed || m.action === "PREVIEW_TRASH" ? `<button class="btn btn-sm" onclick="overrideMail('${esc(m.id)}','IMPORTANT','KEPT')">Keep</button>` : ""}
+          ${m.action === "PREVIEW_TRASH" ? `<button class="btn btn-danger btn-sm" onclick="overrideMail('${esc(m.id)}','${m.category}','MOVE_TO_TRASH')">Trash Now</button>` : ""}
+          ${m.action !== "MOVE_TO_TRASH" && m.action !== "DELETE_IMMEDIATELY" && m.category !== "IMPORTANT" ? `<button class="btn btn-danger btn-sm" onclick="overrideMail('${esc(m.id)}','SPAM','MOVE_TO_TRASH')">Trash</button>` : ""}
+        </div>
+      </div>
+    `;
+  }).join("") || `<div class="empty">No emails match this filter.</div>`;
+}
+
+function overrideMail(id, category, action) {
+  state.emailOverrides[id] = { category, action };
+  saveState(); renderMail(); renderOverview();
+}
+function approvePreviewQueue() {
+  state.emails.map(classifyEmail).forEach(m => {
+    if (m.action === "PREVIEW_TRASH") state.emailOverrides[m.id] = { category: m.category, action: "MOVE_TO_TRASH" };
+  });
+  saveState(); renderMail(); renderOverview();
+  showToast("Cleanup Done", "Moved all queued spam & promo emails to Trash.", "danger");
+}
+function fillSampleEmail(type) {
+  if (type === "imp") {
+    document.getElementById("em-sender").value = "alerts@icicibank.com";
+    document.getElementById("em-name").value = "ICICI Bank Alerts";
+    document.getElementById("em-subject").value = "Security Alert: Urgent password changed & statement ready";
+    document.getElementById("em-snippet").value = "Action required if you did not request this login.";
+  } else if (type === "spam") {
+    document.getElementById("em-sender").value = "jackpot@win-fast.xyz";
+    document.getElementById("em-name").value = "Instant Prize";
+    document.getElementById("em-subject").value = "CONGRATULATIONS YOU WON ₹50,00,000 LOTTERY";
+    document.getElementById("em-snippet").value = "Claim your prize now at http://bit.ly/claim99";
+  } else {
+    document.getElementById("em-sender").value = "offers@fashionstore.in";
+    document.getElementById("em-name").value = "Fashion Store";
+    document.getElementById("em-subject").value = "Weekend flash sale — flat 60% off coupon code";
+    document.getElementById("em-snippet").value = "Special discount on jackets. Unsubscribe anytime.";
+  }
+}
+function handleAddTestEmail(e) {
+  e.preventDefault();
+  const item = {
+    id: "m-" + Date.now(),
+    sender: document.getElementById("em-sender").value.trim(),
+    sender_name: document.getElementById("em-name").value.trim() || "Sender",
+    subject: document.getElementById("em-subject").value.trim(),
+    snippet: document.getElementById("em-snippet").value.trim(),
+    received_at: new Date().toISOString()
+  };
+  state.emails.unshift(item);
+  saveState(); renderMail(); renderOverview();
+  const res = classifyEmail(item);
+  if (res.category === "IMPORTANT") showToast("IMPORTANT MAIL: " + res.sender_name, res.subject, "ok");
+  else if (res.category === "SPAM") showToast("SPAM BLOCKED → " + res.action, res.subject, "danger");
+  else showToast("UNIMPORTANT → " + res.action, res.subject, "warn");
+  e.target.reset();
+}
+
+function renderCalls() {
+  const calls = state.callLog.map(lookupCaller);
+  document.getElementById("call-stats-badge").textContent = `${calls.length} calls • ${state.directory.length} saved`;
+  document.getElementById("call-log-body").innerHTML = calls.map(c => `
+    <tr>
+      <td class="tabular"><strong>${esc(c.normalized)}</strong></td>
+      <td>${esc(c.name)}</td>
+      <td>${esc(c.place)}</td>
+      <td>${esc(c.operator)} <span class="badge b-muted">${esc(c.line_type)}</span></td>
+      <td><span class="badge ${c.spam_risk==='HIGH'?'b-red':c.spam_risk==='MEDIUM'?'b-amber':'b-green'}">${c.spam_risk}</span></td>
+      <td><button class="btn btn-sm" onclick="simulateCall('${esc(c.normalized)}')">Call Popup</button></td>
+    </tr>
+  `).join("");
+}
+function quickLookup(num) {
+  document.getElementById("lookup-input").value = num;
+  renderLookupResult(lookupCaller(num));
+}
+async function handleCallerLookup(e) {
+  e.preventDefault();
+  const raw = document.getElementById("lookup-input").value.trim();
+  let res = lookupCaller(raw);
+  if (state.apiKeys && state.apiKeys.abstract && res.normalized) {
+    try {
+      const resp = await fetch(`https://phonevalidation.abstractapi.com/v1/?api_key=${encodeURIComponent(state.apiKeys.abstract)}&phone=${encodeURIComponent(res.normalized)}`);
+      const d = await resp.json();
+      if (d && d.valid) {
+        res.place = [d.location, d.country && d.country.name].filter(Boolean).join(", ") || res.place;
+        res.operator = d.carrier || res.operator;
+        res.source = "AbstractAPI";
+      }
+    } catch (err) {}
+  }
+  if (!state.callLog.includes(res.normalized)) {
+    state.callLog.unshift(res.normalized);
+    saveState(); renderCalls(); renderOverview();
+  }
+  renderLookupResult(res);
+}
+function renderLookupResult(res) {
+  const cls = res.spam_risk === "HIGH" ? "b-red" : res.spam_risk === "MEDIUM" ? "b-amber" : "b-green";
+  document.getElementById("lookup-result").innerHTML = `
+    <div class="item-row" style="border-width:1.5px;">
+      <div class="item-main">
+        <div class="item-title">
+          <span>${esc(res.name)}</span>
+          <span class="badge ${cls}">${res.spam_risk} RISK</span>
+          <span class="badge b-blue">${esc(res.source)}</span>
+        </div>
+        <div class="item-body">
+          <strong>Number:</strong> <span class="tabular">${esc(res.normalized)}</span><br/>
+          <strong>Place:</strong> ${esc(res.place)}<br/>
+          <strong>Operator / Type:</strong> ${esc(res.operator)} (${esc(res.line_type)}) • <strong>Tag:</strong> ${esc(res.tag)}
+        </div>
+      </div>
+      <div class="item-actions">
+        <button class="btn btn-primary btn-sm" onclick="simulateCall('${esc(res.normalized)}')">Simulate Call Popup</button>
+      </div>
+    </div>
+  `;
+}
+function handleSaveCaller(e) {
+  e.preventDefault();
+  const norm = normalizeNum(document.getElementById("dir-num").value.trim());
+  const entry = {
+    number: norm,
+    name: document.getElementById("dir-name").value.trim(),
+    place: document.getElementById("dir-place").value.trim(),
+    operator: "Directory Entry",
+    spam_risk: document.getElementById("dir-risk").value,
+    tag: document.getElementById("dir-tag").value.trim() || "Saved Contact"
+  };
+  const idx = state.directory.findIndex(x => normalizeNum(x.number) === norm);
+  if (idx >= 0) state.directory[idx] = entry; else state.directory.unshift(entry);
+  if (!state.callLog.includes(norm)) state.callLog.unshift(norm);
+  saveState(); renderCalls(); renderOverview();
+  renderLookupResult(lookupCaller(norm));
+  showToast("Directory Saved", `${entry.name} (${entry.place})`, "info");
+  e.target.reset();
+}
+
+function simulateCall(num) {
+  const c = lookupCaller(num);
+  activeCallNumber = c.normalized;
+  const card = document.getElementById("call-card");
+  card.classList.toggle("spam", c.spam_risk === "HIGH");
+  document.getElementById("call-avatar").textContent = (c.name || "?").charAt(0).toUpperCase();
+  const rb = document.getElementById("call-risk-badge");
+  rb.textContent = c.spam_risk === "HIGH" ? "LIKELY SPAM" : c.spam_risk === "MEDIUM" ? "CAUTION" : "VERIFIED / LOW RISK";
+  rb.className = "badge " + (c.spam_risk === "HIGH" ? "b-red" : c.spam_risk === "MEDIUM" ? "b-amber" : "b-green");
+  document.getElementById("call-name").textContent = c.name;
+  document.getElementById("call-number").textContent = c.normalized;
+  document.getElementById("call-place").textContent = c.place;
+  document.getElementById("call-operator").textContent = c.operator;
+  document.getElementById("call-tag").textContent = c.tag;
+  document.getElementById("call-modal").classList.add("open");
+}
+function closeCallModal(reason) {
+  document.getElementById("call-modal").classList.remove("open");
+  if (reason) showToast("Call " + reason, activeCallNumber || "", "info");
+}
+function markActiveCallSpam() {
+  if (!activeCallNumber) return;
+  const c = lookupCaller(activeCallNumber);
+  const idx = state.directory.findIndex(x => normalizeNum(x.number) === activeCallNumber);
+  const entry = { number: activeCallNumber, name: "Reported Spam Caller", place: c.place, operator: c.operator, spam_risk: "HIGH", tag: "Blocked Spam" };
+  if (idx >= 0) state.directory[idx] = entry; else state.directory.unshift(entry);
+  saveState(); renderCalls(); renderOverview();
+  document.getElementById("call-modal").classList.remove("open");
+  showToast("Marked as Spam", `${activeCallNumber} flagged in your directory.`, "danger");
+}
+
+function renderSms() {
+  const all = state.sms.map(classifySms);
+  const paid = all.filter(s => s.category === "AMOUNT_PAID");
+  const cred = all.filter(s => s.category === "AMOUNT_CREDITED");
+  const txn = all.filter(s => s.category === "TRANSACTION");
+  const spam = all.filter(s => s.category === "SPAM");
+  const paidSum = paid.reduce((a, b) => a + (b.amount || 0), 0);
+  const credSum = cred.reduce((a, b) => a + (b.amount || 0), 0);
+
+  document.getElementById("sms-kpis").innerHTML = `
+    <div class="card"><div class="kpi-label">Amount Paid</div><div class="kpi-val tabular" style="color:var(--amber)">${fmtINR(paidSum)}</div><div class="kpi-foot">${paid.length} messages</div></div>
+    <div class="card"><div class="kpi-label">Amount Credited</div><div class="kpi-val tabular" style="color:var(--primary)">${fmtINR(credSum)}</div><div class="kpi-foot">${cred.length} messages</div></div>
+    <div class="card"><div class="kpi-label">Net Cashflow</div><div class="kpi-val tabular">${fmtINR(credSum - paidSum)}</div><div class="kpi-foot">Credited − Paid</div></div>
+    <div class="card"><div class="kpi-label">Transaction / OTP</div><div class="kpi-val tabular" style="color:var(--blue)">${txn.length}</div><div class="kpi-foot">OTPs, mandates &amp; alerts</div></div>
+    <div class="card"><div class="kpi-label">Spam Messages</div><div class="kpi-val tabular" style="color:var(--red)">${spam.length}</div><div class="kpi-foot">Blocked automatically</div></div>
+  `;
+
+  const q = (document.getElementById("sms-search").value || "").toLowerCase().trim();
+  const rows = all.filter(s => (smsFilter === "ALL" || s.category === smsFilter) && (!q || `${s.sender} ${s.body} ${s.bank||""} ${s.counterparty||""}`.toLowerCase().includes(q)));
+
+  const badges = {
+    AMOUNT_PAID: ["AMOUNT PAID", "b-amber"],
+    AMOUNT_CREDITED: ["AMOUNT CREDITED", "b-green"],
+    TRANSACTION: ["TRANSACTION", "b-blue"],
+    SPAM: ["SPAM", "b-red"]
+  };
+  document.getElementById("sms-table-body").innerHTML = rows.map(s => {
+    const [lbl, cls] = badges[s.category];
+    return `
+      <tr>
+        <td><span class="badge ${cls}">${lbl}</span></td>
+        <td class="tabular"><strong>${s.amount !== null && s.amount !== undefined ? fmtINR(s.amount) : "—"}</strong></td>
+        <td>${esc(s.counterparty || "—")}</td>
+        <td>${esc(s.bank || "—")}${s.account_last4 ? ` <span class="badge b-muted">*${esc(s.account_last4)}</span>` : ""}${s.mode ? ` <span class="badge b-muted">${esc(s.mode)}</span>` : ""}</td>
+        <td><code>${esc(s.sender)}</code></td>
+        <td class="wrap">${esc(s.body)}</td>
+      </tr>
+    `;
+  }).join("") || `<tr><td colspan="6" class="empty">No messages in this category.</td></tr>`;
+}
+
+function fillSampleSms(type) {
+  const samples = {
+    paid: ["AD-HDFCBK","Paid Rs.820.00 from HDFC Bank A/C *4821 to Zomato via UPI Ref 9988776655."],
+    credited: ["VK-ICICIB","INR 4,500.00 credited to your A/c XX9042 from Freelance Client via IMPS Ref 445566."],
+    txn: ["VM-SBIINB","Your OTP for card transaction of Rs 1,999.00 at Flipkart is 731904. Do not share OTP."],
+    spam: ["JD-WINPRZ","You WON Rs 50,000 bonus! Tap link http://bit.ly/win-cash-now to claim now."]
+  };
+  document.getElementById("sms-sender").value = samples[type][0];
+  document.getElementById("sms-body").value = samples[type][1];
+}
+function handleAddSms(e) {
+  e.preventDefault();
+  const sender = document.getElementById("sms-sender").value.trim() || "UNKNOWN";
+  const lines = document.getElementById("sms-body").value.split(/\n+/).map(x => x.trim()).filter(Boolean);
+  let last = null;
+  lines.forEach((line, i) => {
+    const msg = { id: "s-" + Date.now() + "-" + i, sender, body: line, received_at: new Date().toISOString() };
+    state.sms.unshift(msg);
+    last = classifySms(msg);
+  });
+  saveState(); renderSms(); renderOverview();
+  if (last) showToast(`Split into ${last.category.replace("_"," ")}`, `${last.amount ? fmtINR(last.amount)+" • " : ""}${last.body.slice(0,90)}`, last.category === "SPAM" ? "danger" : last.category === "AMOUNT_CREDITED" ? "ok" : "info");
+  e.target.reset();
+}
+function exportSms(fmt) {
+  const rows = state.sms.map(classifySms);
+  let content, mime, ext;
+  if (fmt === "json") {
+    content = JSON.stringify(rows, null, 2); mime = "application/json"; ext = "json";
+  } else {
+    const header = "category,amount,counterparty,bank,account_last4,mode,sender,body";
+    content = [header, ...rows.map(r => [r.category, r.amount ?? "", r.counterparty ?? "", r.bank ?? "", r.account_last4 ?? "", r.mode ?? "", r.sender, r.body].map(v => `"${String(v).replace(/"/g,'""')}"`).join(","))].join("\n");
+    mime = "text/csv"; ext = "csv";
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+  a.download = `daypilot_sms_split.${ext}`;
+  a.click();
+}
+
+function simulateImportantMailPopup() {
+  showToast("Important Mail: HDFC Bank Alerts", "Security Alert: New sign-in detected from Hyderabad & Dec 2026 statement ready.", "ok");
+}
+function simulateSmsPopup() {
+  showToast("AMOUNT CREDITED: ₹72,500.00", "ICICI Bank A/c *9042 credited by NEFT Salary from ACME TECH PVT LTD.", "ok");
+}
+
+function populateRuleInputs() {
+  document.getElementById("rule-vip").value = state.rules.vip_senders.join(", ");
+  document.getElementById("rule-imp").value = state.rules.important_keywords.join(", ");
+  document.getElementById("rule-spam").value = state.rules.spam_keywords.join(", ");
+  document.getElementById("rule-unimp").value = state.rules.unimportant_senders.join(", ");
+  document.getElementById("key-abstract").value = state.apiKeys?.abstract || "";
+  document.getElementById("key-numverify").value = state.apiKeys?.numverify || "";
+}
+function saveCustomRules(e) {
+  e.preventDefault();
+  const splitCsv = id => document.getElementById(id).value.split(",").map(s => s.trim()).filter(Boolean);
+  state.rules = { vip_senders: splitCsv("rule-vip"), important_keywords: splitCsv("rule-imp"), spam_keywords: splitCsv("rule-spam"), unimportant_senders: splitCsv("rule-unimp") };
+  state.emailOverrides = {};
+  saveState(); renderMail(); renderOverview();
+  showToast("Rules Saved", "All emails re-scanned using your updated rules.", "ok");
+}
+function saveApiKeys(e) {
+  e.preventDefault();
+  state.apiKeys = { abstract: document.getElementById("key-abstract").value.trim(), numverify: document.getElementById("key-numverify").value.trim() };
+  saveState();
+  showToast("API Keys Saved Locally", "Stored only in your browser localStorage.", "info");
+}
+
+// Optional live snapshot sync from ./automation_data.json when hosted on GitHub Pages
+async function syncFromSnapshot() {
+  try {
+    const resp = await fetch("./automation_data.json?t=" + Date.now());
+    if (!resp.ok) return;
+    const data = await resp.json();
+    if (data && data.mail && data.mail.mode === "live_imap") {
+      document.getElementById("mode-badge").textContent = "Live IMAP Synced";
+      state.emails = data.mail.emails;
+      saveState(); renderAll();
+    }
+    if (data && data.generated_at) {
+      document.getElementById("sync-status").textContent = `Last auto-sync: ${new Date(data.generated_at).toLocaleString("en-IN")} • Mail, Caller ID & SMS`;
+    }
+  } catch (e) {}
+}
+
+applyTheme();
+updateNotifBtn();
+populateRuleInputs();
+renderAll();
+syncFromSnapshot();
+setInterval(syncFromSnapshot, 60000);
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+[
+  {
+    "number": "+919848012345",
+    "name": "Ravi Kumar (Delivery)",
+    "place": "Madhapur, Hyderabad, Telangana",
+    "operator": "Airtel",
+    "spam_risk": "LOW",
+    "tag": "Verified Delivery"
+  },
+  {
+    "number": "+911408882345",
+    "name": "Telemarketer \u2014 Personal Loan Offer",
+    "place": "Mumbai Telecom Circle (140 Series)",
+    "operator": "Telemarketer",
+    "spam_risk": "HIGH",
+    "tag": "Spam / Sales"
+  },
+  {
+    "number": "+918045671234",
+    "name": "HDFC Bank Customer Care",
+    "place": "Bengaluru, Karnataka",
+    "operator": "Landline",
+    "spam_risk": "LOW",
+    "tag": "Verified Bank"
+  },
+  {
+    "number": "+911600991122",
+    "name": "Service Alert \u2014 Bank / OTP Verification",
+    "place": "India (TRAI 160 Service Series)",
+    "operator": "Service Line",
+    "spam_risk": "LOW",
+    "tag": "Official Service"
+  }
+]

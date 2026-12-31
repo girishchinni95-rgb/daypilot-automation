@@ -1,0 +1,66 @@
+name: DayPilot Daily Automation
+
+on:
+  # Runs every 30 min (IST business/daytime) + daily summary
+  schedule:
+    - cron: "0,30 3-17 * * *"
+  workflow_dispatch:
+    inputs:
+      mail_policy:
+        description: "Mail cleanup policy"
+        required: false
+        default: "safe_trash"
+        type: choice
+        options:
+          - "safe_trash"
+          - "preview"
+          - "auto_clean"
+      send_telegram:
+        description: "Send Telegram alert for Important mail"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "true"
+          - "false"
+
+permissions:
+  contents: write
+
+jobs:
+  run-daypilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Run DayPilot automation snapshot
+        env:
+          DAYPILOT_MAIL_POLICY: ${{ github.event.inputs.mail_policy || secrets.DAYPILOT_MAIL_POLICY || 'safe_trash' }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          APPLY_MAIL_ACTIONS: ${{ secrets.APPLY_MAIL_ACTIONS || 'false' }}
+          SEND_TELEGRAM: ${{ github.event.inputs.send_telegram || 'false' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 -u src/run_daily.py
+
+      - name: Commit updated snapshot to main (auto-updates GitHub Pages)
+        run: |
+          git config user.name "daypilot-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/automation_data.json docs/automation_data.json reports/latest_report.md
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: update DayPilot automation snapshot"
+            git push
+          fi

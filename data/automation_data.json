@@ -1,0 +1,553 @@
+{
+  "app": "DayPilot",
+  "version": "1.0.0",
+  "generated_at": "2026-12-31T05:03:04.451266+00:00",
+  "mail": {
+    "mode": "demo",
+    "policy": "safe_trash",
+    "summary": {
+      "total": 9,
+      "important": 4,
+      "unimportant": 3,
+      "spam": 2,
+      "popups_triggered": 4,
+      "trashed_or_deleted": 5,
+      "archived": 0,
+      "awaiting_preview": 0
+    },
+    "emails": [
+      {
+        "id": "m-101",
+        "sender": "alerts@hdfcbank.net",
+        "sender_name": "HDFC Bank Alerts",
+        "subject": "Security Alert: New sign-in & monthly statement ready",
+        "snippet": "Your HDFC savings account statement for Dec 2026 is ready. If you did not authorize a new sign-in from Hyderabad, contact us immediately.",
+        "received_at": "2026-12-31T04:10:00Z",
+        "category": "IMPORTANT",
+        "priority_score": 100,
+        "action": "POPUP_NOTIFY",
+        "notify_popup": true,
+        "reasons": [
+          "VIP/trusted sender (alerts@hdfcbank)",
+          "Important keyword: statement, security alert, new sign-in",
+          "Has attachment"
+        ],
+        "policy_used": "safe_trash",
+        "source": "demo"
+      },
+      {
+        "id": "m-102",
+        "sender": "hr@acmetech.in",
+        "sender_name": "Priya Sharma (HR)",
+        "subject": "Urgent: Interview confirmation & Offer letter next steps",
+        "snippet": "Hi Girish, please confirm your availability for the final round discussion tomorrow at 11:00 AM IST. Action required today.",
+        "received_at": "2026-12-31T03:45:00Z",
+        "category": "IMPORTANT",
+        "priority_score": 100,
+        "action": "POPUP_NOTIFY",
+        "notify_popup": true,
+        "reasons": [
+          "VIP/trusted sender (hr@)",
+          "Important keyword: urgent, action required, interview"
+        ],
+        "policy_used": "safe_trash",
+        "source": "demo"
+      },
+      {
+        "id": "m-103",
+        "sender": "deals@megashop-offers.in",
+        "sender_name": "MegaShop Flash Sale",
+        "subject": "FLASH SALE: Flat 60% OFF on Winter Wear + Coupon Code!",
+        "snippet": "Weekend deal ends midnight! Use code SAVE60 for special discount. Unsubscribe anytime.",
+        "received_at": "2026-12-31T03:20:00Z",
+        "category": "UNIMPORTANT",
+        "priority_score": 0,
+        "action": "MOVE_TO_TRASH",
+        "notify_popup": false,
+        "reasons": [
+          "Bulk/promo sender (deals@)",
+          "Promotional/newsletter: unsubscribe, flash sale"
+        ],
+        "policy_used": "safe_trash",
+        "source": "demo"
+      },
+      {
+        "id": "m-104",
+        "sender": "winner@prize-claim-fast.xyz",
+        "sender_name": "Lucky Jackpot Center",
+        "subject": "CONGRATULATIONS YOU WON \u20b925,00,000 LOTTERY PRIZE!!!",
+        "snippet": "Claim your prize now! Verify KYC now by clicking http://bit.ly/claim-fast2026 immediately.",
+        "received_at": "2026-12-31T02:55:00Z",
+        "category": "SPAM",
+        "priority_score": 0,
+        "action": "MOVE_TO_TRASH",
+        "notify_popup": false,
+        "reasons": [
+          "Spam signal: congratulations you won, claim your prize, lottery",
+          "Suspicious promo/phishing link",
+          "All-caps subject"
+        ],
+        "policy_used": "safe_trash",
+        "source": "demo"
+      },
+      {
+        "id": "m-105",
+        "sender": "donotreply@incometax.gov.in",
+        "sender_name": "Income Tax India",
+        "subject": "ITR e-Verification Acknowledgement & Tax Filing Reminder",
+        "snippet": "Your ITR acknowledgement receipt for AY 2026-27 is generated. Please review the attached statement.",
+        "received_at": "2026-12-31T02:15:00Z",
+        "category": "IMPORTANT",
+        "priority_score": 100,
+        "action": "POPUP_NOTIFY",
+        "notify_popup": true,
+        "reasons": [
+          "VIP/trusted sender (donotreply@incometax)",
+          "Important keyword: statement, tax, itr",
+          "Has attachment"
+        ],
+        "policy_used": "safe_trash",
+        "source": "demo"
+      },
+      {
+        "id": "m-106",
+        "sender": "digest@socialupdates.net",
+        "sender_name": "Social Weekly Digest",
+        "subject": "Top stories for you & 12 people you may know",
+        "snippet": "Here is your weekly digest of trending posts. Unsubscribe from digest emails in settings.",
+        "received_at": "2026-12-31T01:40:00Z",
+        "category": "UNIMPORTANT",
+        "priority_score": 0,
+        "action": "MOVE_TO_TRASH",
+        "notify_popup": false,
+        "reasons": [
+          "Bulk/promo sender (digest@)",
+          "Promotional/newsletter: unsubscribe, weekly digest"
+        ],
+        "policy_used": "safe_trash",
+        "source": "demo"
+      },
+      {
+        "id": "m-107",
+        "sender": "loans@quickcash-india.top",
+        "sender_name": "InstantCash Loans",
+        "subject": "Pre-approved instant loan Rs 5,00,000 zero collateral",
+        "snippet": "Double your money or get instant loan in 2 minutes! Click http://tinyurl.com/fastcash99 today.",
+        "received_at": "2026-12-31T01:10:00Z",
+        "category": "SPAM",
+        "priority_score": 0,
+        "action": "MOVE_TO_TRASH",
+        "notify_popup": false,
+        "reasons": [
+          "Spam signal: instant loan, zero collateral, double your money",
+          "Suspicious promo/phishing link"
+        ],
+        "policy_used": "safe_trash",
+        "source": "demo"
+      },
+      {
+        "id": "m-108",
+        "sender": "noreply@indigo.in",
+        "sender_name": "IndiGo Airlines",
+        "subject": "Booking confirmed: Flight ticket & boarding pass HYD \u2192 BLR",
+        "snippet": "Your flight ticket 6E-512 departing 02 Jan 2027 is confirmed. Boarding pass attached.",
+        "received_at": "2026-12-30T23:30:00Z",
+        "category": "IMPORTANT",
+        "priority_score": 95,
+        "action": "POPUP_NOTIFY",
+        "notify_popup": true,
+        "reasons": [
+          "Important keyword: flight ticket, boarding pass, booking confirmed",
+          "Has attachment"
+        ],
+        "policy_used": "safe_trash",
+        "source": "demo"
+      },
+      {
+        "id": "m-109",
+        "sender": "promotions@streamnow.in",
+        "sender_name": "StreamNow Deals",
+        "subject": "Recommended for you: Weekend binge special discount",
+        "snippet": "Upgrade your plan for 30% off. Unsubscribe from promotional offers at any time.",
+        "received_at": "2026-12-30T22:05:00Z",
+        "category": "UNIMPORTANT",
+        "priority_score": 0,
+        "action": "MOVE_TO_TRASH",
+        "notify_popup": false,
+        "reasons": [
+          "Bulk/promo sender (promotions@)",
+          "Promotional/newsletter: unsubscribe, recommended for you"
+        ],
+        "policy_used": "safe_trash",
+        "source": "demo"
+      }
+    ]
+  },
+  "caller_id": {
+    "total_calls": 10,
+    "high_spam": 1,
+    "verified": 3,
+    "calls": [
+      {
+        "raw_number": "+919848012345",
+        "normalized": "+919848012345",
+        "name": "Ravi Kumar (Delivery)",
+        "place": "Madhapur, Hyderabad, Telangana",
+        "operator": "Airtel",
+        "line_type": "MOBILE",
+        "spam_risk": "LOW",
+        "tag": "Verified Delivery",
+        "source": "directory",
+        "notes": "Matched in local DayPilot directory"
+      },
+      {
+        "raw_number": "+911408882345",
+        "normalized": "+911408882345",
+        "name": "Telemarketer \u2014 Personal Loan Offer",
+        "place": "Mumbai Telecom Circle (140 Series)",
+        "operator": "Telemarketer",
+        "line_type": "TELEMARKETER",
+        "spam_risk": "HIGH",
+        "tag": "Spam / Sales",
+        "source": "directory",
+        "notes": "Matched in local DayPilot directory"
+      },
+      {
+        "raw_number": "+918045671234",
+        "normalized": "+918045671234",
+        "name": "HDFC Bank Customer Care",
+        "place": "Bengaluru, Karnataka",
+        "operator": "Landline",
+        "line_type": "MOBILE",
+        "spam_risk": "LOW",
+        "tag": "Verified Bank",
+        "source": "directory",
+        "notes": "Matched in local DayPilot directory"
+      },
+      {
+        "raw_number": "+919845112233",
+        "normalized": "+919845112233",
+        "name": "Unknown Caller",
+        "place": "Karnataka (Bengaluru Circle)",
+        "operator": "Airtel",
+        "line_type": "MOBILE",
+        "spam_risk": "LOW",
+        "tag": "Unverified Mobile",
+        "source": "offline_india_db",
+        "notes": "Add to directory or connect optional Numverify/Abstract API key for live CNAM."
+      },
+      {
+        "raw_number": "04023456789",
+        "normalized": "04023456789",
+        "name": "Unknown Landline (Hyderabad)",
+        "place": "Hyderabad, Telangana",
+        "operator": "Fixed Landline",
+        "line_type": "LANDLINE",
+        "spam_risk": "LOW",
+        "tag": "Landline",
+        "source": "offline_india_db",
+        "notes": "Matched Indian STD code 040"
+      },
+      {
+        "raw_number": "+911600991122",
+        "normalized": "+911600991122",
+        "name": "Service Alert \u2014 Bank / OTP Verification",
+        "place": "India (TRAI 160 Service Series)",
+        "operator": "Service Line",
+        "line_type": "MOBILE",
+        "spam_risk": "LOW",
+        "tag": "Official Service",
+        "source": "directory",
+        "notes": "Matched in local DayPilot directory"
+      },
+      {
+        "raw_number": "+919810445566",
+        "normalized": "+919810445566",
+        "name": "Unknown Caller",
+        "place": "Delhi NCR",
+        "operator": "Airtel",
+        "line_type": "MOBILE",
+        "spam_risk": "LOW",
+        "tag": "Unverified Mobile",
+        "source": "offline_india_db",
+        "notes": "Add to directory or connect optional Numverify/Abstract API key for live CNAM."
+      },
+      {
+        "raw_number": "+919820778899",
+        "normalized": "+919820778899",
+        "name": "Unknown Caller",
+        "place": "Mumbai, Maharashtra",
+        "operator": "Vi",
+        "line_type": "MOBILE",
+        "spam_risk": "LOW",
+        "tag": "Unverified Mobile",
+        "source": "offline_india_db",
+        "notes": "Add to directory or connect optional Numverify/Abstract API key for live CNAM."
+      },
+      {
+        "raw_number": "08662421234",
+        "normalized": "+918662421234",
+        "name": "Unknown Landline (Vijayawada)",
+        "place": "Vijayawada, Andhra Pradesh",
+        "operator": "Fixed Landline",
+        "line_type": "LANDLINE",
+        "spam_risk": "LOW",
+        "tag": "Landline",
+        "source": "offline_india_db",
+        "notes": "Matched Indian STD code 0866"
+      },
+      {
+        "raw_number": "+14155550199",
+        "normalized": "+14155550199",
+        "name": "Unknown Landline (Jaipur)",
+        "place": "Jaipur, Rajasthan",
+        "operator": "Fixed Landline",
+        "line_type": "LANDLINE",
+        "spam_risk": "LOW",
+        "tag": "Landline",
+        "source": "offline_india_db",
+        "notes": "Matched Indian STD code 0141"
+      }
+    ],
+    "directory": [
+      {
+        "number": "+919848012345",
+        "name": "Ravi Kumar (Delivery)",
+        "place": "Madhapur, Hyderabad, Telangana",
+        "operator": "Airtel",
+        "spam_risk": "LOW",
+        "tag": "Verified Delivery"
+      },
+      {
+        "number": "+911408882345",
+        "name": "Telemarketer \u2014 Personal Loan Offer",
+        "place": "Mumbai Telecom Circle (140 Series)",
+        "operator": "Telemarketer",
+        "spam_risk": "HIGH",
+        "tag": "Spam / Sales"
+      },
+      {
+        "number": "+918045671234",
+        "name": "HDFC Bank Customer Care",
+        "place": "Bengaluru, Karnataka",
+        "operator": "Landline",
+        "spam_risk": "LOW",
+        "tag": "Verified Bank"
+      },
+      {
+        "number": "+911600991122",
+        "name": "Service Alert \u2014 Bank / OTP Verification",
+        "place": "India (TRAI 160 Service Series)",
+        "operator": "Service Line",
+        "spam_risk": "LOW",
+        "tag": "Official Service"
+      }
+    ]
+  },
+  "sms": {
+    "summary": {
+      "total": 12,
+      "spam": 3,
+      "transaction": 3,
+      "amount_paid": 3,
+      "amount_credited": 3,
+      "total_paid_inr": 14100.0,
+      "total_credited_inr": 73649.0,
+      "net_cashflow_inr": 59549.0
+    },
+    "messages": [
+      {
+        "id": "s-201",
+        "sender": "AD-HDFCBK",
+        "body": "Sent Rs.1,450.00 from HDFC Bank A/C *4821 to Swiggy on 31-12-26 via UPI. UPI Ref 636512994411.",
+        "received_at": "2026-12-31T04:02:00Z",
+        "category": "AMOUNT_PAID",
+        "amount": 1450.0,
+        "counterparty": "Swiggy",
+        "bank": "HDFC Bank",
+        "account_last4": "4821",
+        "mode": "UPI",
+        "ref_id": "636512994411",
+        "otp_code": null,
+        "confidence": 0.93,
+        "reason": "Debit / payment outgoing transaction"
+      },
+      {
+        "id": "s-202",
+        "sender": "VK-ICICIB",
+        "body": "Dear Customer, INR 72,500.00 credited to your A/c XX9042 on 31-12-26 by NEFT Salary from ACME TECH PVT LTD. Ref NEFT99882211.",
+        "received_at": "2026-12-31T03:30:00Z",
+        "category": "AMOUNT_CREDITED",
+        "amount": 72500.0,
+        "counterparty": "NEFT Salary from ACME TECH PVT LTD",
+        "bank": null,
+        "account_last4": "9042",
+        "mode": "NEFT",
+        "ref_id": "NEFT99882211",
+        "otp_code": null,
+        "confidence": 0.93,
+        "reason": "Credit / incoming funds transaction"
+      },
+      {
+        "id": "s-203",
+        "sender": "VM-SBIINB",
+        "body": "Your OTP for online transaction of Rs. 2,999.00 at Amazon is 482913. Do not share OTP with anyone.",
+        "received_at": "2026-12-31T03:15:00Z",
+        "category": "TRANSACTION",
+        "amount": 2999.0,
+        "counterparty": null,
+        "bank": null,
+        "account_last4": null,
+        "mode": null,
+        "ref_id": null,
+        "otp_code": "482913",
+        "confidence": 0.94,
+        "reason": "OTP, security, failed, or mandate transaction alert"
+      },
+      {
+        "id": "s-204",
+        "sender": "JD-LOANSX",
+        "body": "CONGRATS! Pre-approved instant loan of Rs 5,00,000 credited in 5 mins! Click http://bit.ly/loan-now99 to claim now.",
+        "received_at": "2026-12-31T02:50:00Z",
+        "category": "SPAM",
+        "amount": null,
+        "counterparty": null,
+        "bank": null,
+        "account_last4": null,
+        "mode": null,
+        "ref_id": null,
+        "otp_code": null,
+        "confidence": 0.95,
+        "reason": "Matched spam/phishing/promotional pattern"
+      },
+      {
+        "id": "s-205",
+        "sender": "AX-AXISBK",
+        "body": "Your A/c XX3310 is debited for Rs 650.00 on 30-12-26 and credited to Metro Rail Hyd via UPI Ref 776611220033.",
+        "received_at": "2026-12-30T21:18:00Z",
+        "category": "AMOUNT_PAID",
+        "amount": 650.0,
+        "counterparty": "Metro Rail Hyd",
+        "bank": null,
+        "account_last4": "3310",
+        "mode": "UPI",
+        "ref_id": "776611220033",
+        "otp_code": null,
+        "confidence": 0.93,
+        "reason": "Debit / payment outgoing transaction"
+      },
+      {
+        "id": "s-206",
+        "sender": "BP-PAYTMB",
+        "body": "Refund of Rs.899.00 received from Flipkart into your Bank A/c XX4821 via UPI. Ref 441122889900.",
+        "received_at": "2026-12-30T19:45:00Z",
+        "category": "AMOUNT_CREDITED",
+        "amount": 899.0,
+        "counterparty": "Refund",
+        "bank": null,
+        "account_last4": "4821",
+        "mode": "UPI",
+        "ref_id": "441122889900",
+        "otp_code": null,
+        "confidence": 0.93,
+        "reason": "Credit / incoming funds transaction"
+      },
+      {
+        "id": "s-207",
+        "sender": "TX-WINRMY",
+        "body": "Play Rummy Bonus Rs 10,000 FREE! Limited jackpot offer. Tap link https://tinyurl.com/rummy-bonus-in",
+        "received_at": "2026-12-30T18:22:00Z",
+        "category": "SPAM",
+        "amount": null,
+        "counterparty": null,
+        "bank": null,
+        "account_last4": null,
+        "mode": null,
+        "ref_id": null,
+        "otp_code": null,
+        "confidence": 0.95,
+        "reason": "Matched spam/phishing/promotional pattern"
+      },
+      {
+        "id": "s-208",
+        "sender": "VM-HDFCBK",
+        "body": "Alert: Transaction of Rs. 4,200.00 on HDFC Credit Card XX7712 failed due to insufficient balance.",
+        "received_at": "2026-12-30T17:10:00Z",
+        "category": "TRANSACTION",
+        "amount": 4200.0,
+        "counterparty": null,
+        "bank": "HDFC Bank",
+        "account_last4": "7712",
+        "mode": "Card",
+        "ref_id": null,
+        "otp_code": null,
+        "confidence": 0.94,
+        "reason": "OTP, security, failed, or mandate transaction alert"
+      },
+      {
+        "id": "s-209",
+        "sender": "AD-SBIBNK",
+        "body": "Your SBI A/C XX6102 debited by Rs 12,000.00 on 30-12-26 transfer to Home Rent via IMPS. Ref IMPS55443322.",
+        "received_at": "2026-12-30T15:00:00Z",
+        "category": "AMOUNT_PAID",
+        "amount": 12000.0,
+        "counterparty": "Home Rent",
+        "bank": "State Bank of India",
+        "account_last4": "6102",
+        "mode": "IMPS",
+        "ref_id": "IMPS55443322",
+        "otp_code": null,
+        "confidence": 0.93,
+        "reason": "Debit / payment outgoing transaction"
+      },
+      {
+        "id": "s-210",
+        "sender": "JD-KYCSEC",
+        "body": "URGENT: Your bank KYC blocked today! Update immediately at http://bit.ly/kyc-verify-now or account suspended.",
+        "received_at": "2026-12-30T13:45:00Z",
+        "category": "SPAM",
+        "amount": null,
+        "counterparty": null,
+        "bank": null,
+        "account_last4": null,
+        "mode": null,
+        "ref_id": null,
+        "otp_code": null,
+        "confidence": 0.95,
+        "reason": "Matched spam/phishing/promotional pattern"
+      },
+      {
+        "id": "s-211",
+        "sender": "VK-KOTAKB",
+        "body": "Cashback Rs.250.00 credited to Kotak A/c XX2209 from PhonePe Rewards on 30-12-26.",
+        "received_at": "2026-12-30T12:12:00Z",
+        "category": "AMOUNT_CREDITED",
+        "amount": 250.0,
+        "counterparty": "PhonePe Rewards",
+        "bank": "Kotak Bank",
+        "account_last4": "2209",
+        "mode": null,
+        "ref_id": null,
+        "otp_code": null,
+        "confidence": 0.93,
+        "reason": "Credit / incoming funds transaction"
+      },
+      {
+        "id": "s-212",
+        "sender": "AD-ICICIB",
+        "body": "UPI AutoPay mandate created for Netflix Rs 649.00 monthly on A/c XX9042.",
+        "received_at": "2026-12-30T10:30:00Z",
+        "category": "TRANSACTION",
+        "amount": 649.0,
+        "counterparty": null,
+        "bank": null,
+        "account_last4": "9042",
+        "mode": "UPI",
+        "ref_id": null,
+        "otp_code": null,
+        "confidence": 0.94,
+        "reason": "OTP, security, failed, or mandate transaction alert"
+      }
+    ]
+  }
+}

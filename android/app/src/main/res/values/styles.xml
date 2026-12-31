@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.DayPilot" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#00B386</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="android:statusBarColor">#008F6B</item>
+    </style>
+</resources>
